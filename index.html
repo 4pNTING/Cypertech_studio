@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cypertech & Auto Video Studio Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800&family=Noto+Sans+Lao:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bar-h: 52px;
+    --bg: #050811;
+    --bar-bg: #0b1020;
+    --border: #202c4a;
+    --text: #eef4ff;
+    --muted: #8ea3c9;
+    --cyan: #00e5ff;
+    --green: #00ff9d;
+    --red: #ff4d4f;
+    --amber: #ffb703;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans Thai', 'Noto Sans Lao', system-ui, sans-serif;
+  }
+
+  .hub-bar {
+    height: var(--bar-h);
+    background: linear-gradient(90deg, #090e1c 0%, #11182c 50%, #150e1c 100%);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    gap: 10px;
+    position: relative;
+    z-index: 20;
+  }
+  .hub-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+  .hub-dot {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--cyan), var(--green));
+    color: #050a14;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 14px;
+    box-shadow: 0 0 12px rgba(0,229,255,0.35);
+  }
+
+  .switcher {
+    display: inline-flex;
+    background: #070b15;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 4px;
+  }
+  .sw-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  .sw-btn:hover { color: #fff; }
+  .sw-btn.active-cypertech {
+    background: linear-gradient(135deg, rgba(0,229,255,0.22), rgba(0,255,157,0.18));
+    color: var(--cyan);
+    box-shadow: inset 0 0 0 1px rgba(0,229,255,0.5);
+  }
+  .sw-btn.active-horror {
+    background: linear-gradient(135deg, rgba(255,77,79,0.25), rgba(255,183,3,0.18));
+    color: var(--amber);
+    box-shadow: inset 0 0 0 1px rgba(255,77,79,0.55);
+  }
+
+  .hub-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .action-btn {
+    background: #131c33;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .action-btn:hover { border-color: var(--cyan); color: #fff; }
+  .key-badge {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #475569;
+    display: inline-block;
+  }
+  .key-badge.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+  .stage-container {
+    position: relative;
+    width: 100%;
+    height: calc(100vh - var(--bar-h));
+    background: var(--bg);
+  }
+  .studio-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: var(--bg);
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .studio-frame.active {
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  /* API Key Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 6, 14, 0.78);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 460px;
+    background: #0e1526;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+  }
+  .modal h2 {
+    margin: 0 0 6px 0;
+    font-size: 16px;
+    color: var(--cyan);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal p.hint {
+    margin: 0 0 14px 0;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .field input {
+    width: 100%;
+    background: #070b15;
+    color: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .field input:focus { border-color: var(--cyan); }
+  .modal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .btn-save {
+    background: linear-gradient(135deg, #00b4d8, #00ff9d);
+    color: #04121a;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+  }
+  .btn-clear {
+    background: rgba(255,77,79,0.14);
+    color: var(--red);
+    border: 1px solid rgba(255,77,79,0.4);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12.5px;
+  }
+  @media (max-width: 720px) {
+    .hub-brand span { display: none; }
+    .sw-btn { padding: 6px 9px; font-size: 12px; }
+    .action-btn .txt { display: none; }
+  }
+</style>
+</head>
+<body>
+  <nav class="hub-bar">
+    <div class="hub-brand">
+      <div class="hub-dot">S</div>
+      <span>Studio Hub</span>
+    </div>
+
+    <div class="switcher" role="tablist">
+      <button class="sw-btn active-cypertech" id="btnSwCypertech" type="button">
+        🎓 Cypertech Tech Studio
+      </button>
+      <button class="sw-btn" id="btnSwHorror" type="button">
+        👻 Auto Studio // หลอนบอกเล่า
+      </button>
+    </div>
+
+    <div class="hub-actions">
+      <button class="action-btn" id="btnOpenKeys" type="button" title="ตั้งค่า API Keys (เก็บเฉพาะในเบราว์เซอร์เครื่องนี้)">
+        <span class="key-badge" id="keyBadge"></span>
+        🔑 <span class="txt">API Keys</span>
+      </button>
+      <a class="action-btn" id="btnOpenStandalone" href="cypertech_tech_studio.html" target="_blank" title="เปิดสตูดิโอนี้แยกแท็บเต็มจอ">
+        ↗ <span class="txt">เปิดแยกแท็บ</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="stage-container">
+    <iframe
+      id="frameCypertech"
+      class="studio-frame active"
+      src="cypertech_tech_studio.html"
+      allow="microphone; clipboard-read; clipboard-write; autoplay"
+      title="Cypertech Tech Studio v2"
+    ></iframe>
+    <iframe
+      id="frameHorror"
+      class="studio-frame"
+      src="auto_video_studio.html"
+      allow="microphone; clipboard-read; clipboard-write; autoplay"
+      title="Auto Studio หลอนบอกเล่า v2"
+    ></iframe>
+  </div>
+
+  <!-- Shared API Keys Modal -->
+  <div class="modal-backdrop" id="keyModal">
+    <div class="modal">
+      <h2>
+        <span>🔑 ตั้งค่า API Keys (ใช้ร่วมกันทั้ง 2 สตูดิโอ)</span>
+        <button class="action-btn" id="btnCloseKeys" type="button" style="padding:3px 8px;">✕</button>
+      </h2>
+      <p class="hint">
+        คีย์จะถูกบันทึกไว้ใน <b>localStorage เฉพาะเบราว์เซอร์เครื่องของคุณเท่านั้น</b> ไม่มีการอัปโหลดขึ้น GitHub หรือส่งไปเซิร์ฟเวอร์อื่น (สลับสตูดิโอแล้วไม่ต้องกรอกใหม่)
+      </p>
+      <div class="field">
+        <label>Gemini API Key (ใช้สร้างบทเรียน / สตอรี่บอร์ดทั้ง 2 สตูดิโอ)</label>
+        <input type="password" id="hubGeminiKey" placeholder="AIza... หรือ AQ...." autocomplete="off" />
+      </div>
+      <div class="field">
+        <label>ElevenLabs API Key (สำหรับเสียงพากย์ AI ใน Cypertech Studio)</label>
+        <input type="password" id="hubElevenKey" placeholder="sk_..." autocomplete="off" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn-clear" id="btnClearKeys" type="button">🗑 ล้างคีย์ทั้งหมด</button>
+        <button class="btn-save" id="btnSaveKeys" type="button">💾 บันทึก & ซิงก์ทั้ง 2 สตูดิโอ</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const STORAGE_KEYS = {
+    active: 'studio_hub_active',
+    gemini: 'studio_gemini_api_key',
+    eleven: 'studio_elevenlabs_api_key'
+  };
+
+  const btnCyp = document.getElementById('btnSwCypertech');
+  const btnHor = document.getElementById('btnSwHorror');
+  const frameCyp = document.getElementById('frameCypertech');
+  const frameHor = document.getElementById('frameHorror');
+  const btnStandalone = document.getElementById('btnOpenStandalone');
+  const keyBadge = document.getElementById('keyBadge');
+  const keyModal = document.getElementById('keyModal');
+  const inpGemini = document.getElementById('hubGeminiKey');
+  const inpEleven = document.getElementById('hubElevenKey');
+
+  function setStudio(name) {
+    const isHorror = name === 'horror';
+    frameCyp.classList.toggle('active', !isHorror);
+    frameHor.classList.toggle('active', isHorror);
+    btnCyp.classList.toggle('active-cypertech', !isHorror);
+    btnHor.classList.toggle('active-horror', isHorror);
+    btnStandalone.href = isHorror ? 'auto_video_studio.html' : 'cypertech_tech_studio.html';
+    document.title = isHorror
+      ? 'Auto Studio // หลอนบอกเล่า v2 — Studio Hub'
+      : 'Cypertech Tech Studio v2 — Studio Hub';
+    try { localStorage.setItem(STORAGE_KEYS.active, isHorror ? 'horror' : 'cypertech'); } catch (e) {}
+    if (location.hash !== '#' + (isHorror ? 'horror' : 'cypertech')) {
+      history.replaceState(null, '', '#' + (isHorror ? 'horror' : 'cypertech'));
+    }
+  }
+
+  function updateKeyBadge() {
+    let hasKey = false;
+    try { hasKey = !!(localStorage.getItem(STORAGE_KEYS.gemini) || localStorage.getItem(STORAGE_KEYS.eleven)); } catch (e) {}
+    keyBadge.classList.toggle('ok', hasKey);
+  }
+
+  function syncKeysToFrames() {
+    let gemini = '', eleven = '';
+    try {
+      gemini = localStorage.getItem(STORAGE_KEYS.gemini) || '';
+      eleven = localStorage.getItem(STORAGE_KEYS.eleven) || '';
+    } catch (e) {}
+    const payload = { type: 'STUDIO_HUB_SYNC_KEYS', gemini, eleven };
+    [frameCyp, frameHor].forEach(fr => {
+      try { fr.contentWindow && fr.contentWindow.postMessage(payload, '*'); } catch (e) {}
+    });
+    updateKeyBadge();
+  }
+
+  btnCyp.onclick = () => setStudio('cypertech');
+  btnHor.onclick = () => setStudio('horror');
+
+  document.getElementById('btnOpenKeys').onclick = () => {
+    try {
+      inpGemini.value = localStorage.getItem(STORAGE_KEYS.gemini) || '';
+      inpEleven.value = localStorage.getItem(STORAGE_KEYS.eleven) || '';
+    } catch (e) {}
+    keyModal.classList.add('open');
+  };
+  document.getElementById('btnCloseKeys').onclick = () => keyModal.classList.remove('open');
+  keyModal.onclick = e => { if (e.target === keyModal) keyModal.classList.remove('open'); };
+
+  document.getElementById('btnSaveKeys').onclick = () => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.gemini, inpGemini.value.trim());
+      localStorage.setItem(STORAGE_KEYS.eleven, inpEleven.value.trim());
+    } catch (e) {}
+    syncKeysToFrames();
+    keyModal.classList.remove('open');
+  };
+  document.getElementById('btnClearKeys').onclick = () => {
+    inpGemini.value = '';
+    inpEleven.value = '';
+    try {
+      localStorage.removeItem(STORAGE_KEYS.gemini);
+      localStorage.removeItem(STORAGE_KEYS.eleven);
+    } catch (e) {}
+    syncKeysToFrames();
+  };
+
+  frameCyp.addEventListener('load', syncKeysToFrames);
+  frameHor.addEventListener('load', syncKeysToFrames);
+  window.addEventListener('storage', updateKeyBadge);
+
+  // Restore initial tab from URL hash or localStorage
+  const hash = (location.hash || '').replace('#', '').toLowerCase();
+  let saved = 'cypertech';
+  try { saved = localStorage.getItem(STORAGE_KEYS.active) || 'cypertech'; } catch (e) {}
+  setStudio(hash === 'horror' || hash === 'cypertech' ? hash : saved);
+  updateKeyBadge();
+</script>
+</body>
+</html>

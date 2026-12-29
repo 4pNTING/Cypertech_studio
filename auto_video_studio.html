@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Auto Studio // หลอนบอกเล่า v2 (Hybrid Character Engine)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800&family=Noto+Sans+Lao:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08070d;
+    --panel: #12101c;
+    --panel-2: #1a1728;
+    --border: #2c2642;
+    --text: #eceaf6;
+    --muted: #9a92b8;
+    --accent: #ff4d4f;
+    --amber: #ffb703;
+    --cyan: #38bdf8;
+    --green: #22c55e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: 'Noto Sans Thai', 'Noto Sans Lao', system-ui, sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px; gap: 12px; flex-wrap: wrap;
+    background: linear-gradient(90deg, #100c18, #1d1020);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #b91c1c, #ff4d4f, #ffb703);
+    display: grid; place-items: center; font-size: 19px; font-weight: 800; color: #fff;
+    box-shadow: 0 0 18px rgba(255,77,79,0.4);
+  }
+  .brand h1 { margin: 0; font-size: 17px; font-weight: 800; }
+  .brand small { color: var(--amber); font-size: 11px; display: block; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab-btn {
+    background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+    padding: 8px 13px; border-radius: 8px; cursor: pointer; font-family: inherit;
+    font-weight: 600; font-size: 13px; transition: all .15s;
+  }
+  .tab-btn.active {
+    background: rgba(255,77,79,0.16); color: #fff; border-color: var(--accent);
+    box-shadow: 0 0 12px rgba(255,77,79,0.25);
+  }
+  button.btn {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 12px; border-radius: 8px; cursor: pointer; font-family: inherit;
+    font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  }
+  button.btn:hover { border-color: var(--amber); }
+  button.btn-red { background: linear-gradient(135deg, #b91c1c, #ef4444); color: #fff; border: none; }
+  button.btn-amber { background: linear-gradient(135deg, #d97706, #ffb703); color: #1a1004; border: none; }
+  button.btn-cyan { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #051320; border: none; }
+  button.btn-green { background: linear-gradient(135deg, #16a34a, #22c55e); color: #04190c; border: none; }
+
+  main { flex: 1; padding: 16px 20px; max-width: 1600px; width: 100%; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .studio-grid { display: grid; grid-template-columns: 1fr 370px; gap: 16px; align-items: start; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 1100px) { .studio-grid, .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px;
+  }
+  .card h2, .card h3 {
+    margin: 0 0 10px 0; font-size: 14.5px; color: var(--amber);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .stage-wrap {
+    background: #040308; border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px; display: flex; justify-content: center; align-items: center;
+  }
+  canvas#stage, canvas#charPreview {
+    max-width: 100%; border-radius: 8px; background: #05050a;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+  }
+  .storyboard {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 10px; margin-top: 12px;
+  }
+  .scene-card {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; cursor: pointer;
+  }
+  .scene-card.active {
+    border-color: var(--accent); background: rgba(255,77,79,0.1);
+  }
+  .field { margin-bottom: 9px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
+  select, input[type="text"], input[type="password"], input[type="number"], textarea {
+    width: 100%; background: #0b0914; color: var(--text);
+    border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px;
+    font-family: inherit; font-size: 13px; outline: none;
+  }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .char-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .char-item {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; cursor: pointer;
+  }
+  .char-item.active { border-color: var(--amber); background: rgba(255,183,3,0.1); }
+  .pill { font-size: 10.5px; padding: 2px 7px; border-radius: 99px; font-weight: 700; display: inline-block; }
+  .pill-rig { background: rgba(56,189,248,0.18); color: var(--cyan); }
+  .pill-png { background: rgba(34,197,94,0.18); color: var(--green); }
+  .hint { font-size: 11.5px; color: var(--muted); }
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  pre.prompt-box {
+    background: #07060d; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; white-space: pre-wrap; font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; max-height: 440px; overflow-y: auto; color: #d8d3f0;
+  }
+  .status-box {
+    margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 12px;
+    background: rgba(255,183,3,0.1); border: 1px solid rgba(255,183,3,0.3); color: var(--amber);
+  }
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; background: #1e1630; color: #fff;
+    border: 1px solid var(--amber); padding: 10px 16px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: all .2s; z-index: 9999;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-badge">👻</div>
+    <div>
+      <h1>Auto Studio // หลอนบอกเล่า v2</h1>
+      <small>Hybrid Character Engine (2D Locked Rig + PNG Sprite) • Multi-Agent Storyboard & WebM Renderer</small>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="studio">1. สตูดิโอ & สตอรี่บอร์ด</button>
+    <button class="tab-btn" data-tab="characters">2. คลัง & สร้างตัวละคร</button>
+    <button class="tab-btn" data-tab="planner">3. Planner Agent (AI)</button>
+    <button class="tab-btn" data-tab="prompt">4. System Prompt & JSON</button>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn btn-amber" id="btnPlayAll">▶▶ เล่นทั้งตอน</button>
+    <button class="btn btn-red" id="btnExportWebm">🎬 ส่งออกวิดีโอ (.webm)</button>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: STUDIO -->
+  <section id="tab-studio" class="tab-panel active">
+    <div class="studio-grid">
+      <div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn btn-cyan" id="btnPlayScene">▶ เล่นฉากนี้</button>
+              <button class="btn" id="btnStop">⏹ หยุด</button>
+              <label class="hint"><input type="checkbox" id="chkAmbience" checked /> เสียงบรรยากาศหลอน (Web Audio)</label>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span id="lblClock" class="mono">00:00 / 00:00</span>
+              <button class="btn" id="btnAddScene">＋ เพิ่มฉาก</button>
+              <button class="btn btn-red" id="btnDelScene">🗑 ลบ</button>
+            </div>
+          </div>
+          <div class="stage-wrap">
+            <canvas id="stage" width="1280" height="720"></canvas>
+          </div>
+          <div id="exportStatus" class="status-box" style="display:none;"></div>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <h3>
+            <span>🎞️ สตอรี่บอร์ด: หลอนบอกเล่า — ร้านโชห่วยหลังเที่ยงคืน</span>
+            <span class="hint" id="lblSceneTotal"></span>
+          </h3>
+          <div class="storyboard" id="storyboard"></div>
+        </div>
+      </div>
+
+      <!-- SCENE INSPECTOR -->
+      <aside class="card">
+        <h2>🎛️ Inspector ฉาก #<span id="inspNum">1</span></h2>
+        <div class="field">
+          <label>ชื่อฉาก</label>
+          <input type="text" id="scTitle" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>เลือกตัวละคร (จากคลัง)</label>
+            <select id="scChar"></select>
+          </div>
+          <div class="field">
+            <label>ฉากหลัง 2D (Background)</label>
+            <select id="scBg">
+              <option value="shop_night">ร้านโชห่วยกลางคืน</option>
+              <option value="dark_alley">ตรอกมืดไฟสลัว</option>
+              <option value="old_house">บ้านไม้เก่า</option>
+              <option value="bedroom">ห้องนอนหลังเที่ยงคืน</option>
+              <option value="forest_fog">ป่าช้าหมอกลง</option>
+              <option value="hospital_hall">โถงโรงพยาบาลร้าง</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>ท่าทาง (Pose)</label>
+            <select id="scPose">
+              <option value="idle">ยืนปกติ (idle)</option>
+              <option value="walk">เดิน (walk)</option>
+              <option value="scared">ตกใจ/ตัวสั่น (scared)</option>
+              <option value="look_up">เงยหน้ามอง (look_up)</option>
+              <option value="look_back">หันหลังขวับ (look_back)</option>
+              <option value="point">ชี้มือ (point)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>สีหน้า (Expression)</label>
+            <select id="scExpr">
+              <option value="neutral">นิ่ง/สงสัย</option>
+              <option value="shocked">ช็อก/ตาค้าง</option>
+              <option value="fear">กลัว/เหงื่อตก</option>
+              <option value="talk">กำลังเล่าเรื่อง</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>อุปกรณ์ถือ (Prop)</label>
+            <select id="scProp">
+              <option value="none">ไม่มี</option>
+              <option value="flashlight">ไฟฉาย (มีลำแสงจริง)</option>
+              <option value="phone">มือถือเรืองแสง</option>
+              <option value="umbrella">ร่ม</option>
+              <option value="key">กุญแจ</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>สภาพอากาศ & ผี</label>
+            <select id="scFx">
+              <option value="fog">หมอกลอย</option>
+              <option value="rain">ฝนตก</option>
+              <option value="flicker">ไฟกระพริบ</option>
+              <option value="ghost_behind">เงาผีโผล่ด้านหลัง!</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>ตำแหน่งยืน X (10-90%)</label>
+            <input type="number" id="scPosX" min="10" max="90" value="35" />
+          </div>
+          <div class="field">
+            <label>ความยาวฉาก (วินาที)</label>
+            <input type="number" id="scDur" min="2" max="60" step="0.5" value="6" />
+          </div>
+        </div>
+        <div class="field">
+          <label>บทพากย์ & ซับไตเติล</label>
+          <textarea id="scNarration" rows="3"></textarea>
+        </div>
+        <div class="field">
+          <label>เสียงพากย์ฉากนี้ (.mp3 / .wav)</label>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" id="btnUploadSceneAudio">📂 อัปโหลดไฟล์เสียง</button>
+            <input type="file" id="fileSceneAudio" accept="audio/*" hidden />
+            <button class="btn" id="btnClearSceneAudio">✖ ล้าง</button>
+          </div>
+          <div class="hint" id="lblSceneAudio" style="margin-top:4px;">ยังไม่มีไฟล์เสียง</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TAB 2: HYBRID CHARACTER BUILDER -->
+  <section id="tab-characters" class="tab-panel">
+    <div class="card" style="margin-bottom:14px;">
+      <h2>
+        <span>👤 คลังตัวละคร (Hybrid: 2D Locked Rig + PNG Sprite)</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-cyan" id="btnNewRig">+ สร้าง 2D Rig</button>
+          <button class="btn btn-green" id="btnNewPng">+ นำเข้า PNG</button>
+        </div>
+      </h2>
+      <div class="char-list" id="charList"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>
+          <span>🎭 พรีวิว & ทดสอบท่าทางแบบเรียลไทม์</span>
+          <select id="previewPose" style="width:180px;">
+            <option value="idle">idle</option>
+            <option value="walk">walk</option>
+            <option value="scared">scared</option>
+            <option value="look_up">look_up (เงยหน้า)</option>
+            <option value="look_back">look_back (หันหลัง)</option>
+            <option value="point">point</option>
+          </select>
+        </h3>
+        <div class="stage-wrap">
+          <canvas id="charPreview" width="560" height="420"></canvas>
+        </div>
+      </div>
+
+      <!-- RIG / PNG EDITOR -->
+      <div class="card" id="charEditorCard">
+        <h3 id="editorHeading">⚙️ ปรับแต่งตัวละคร</h3>
+        <div class="field">
+          <label>ชื่อตัวละคร</label>
+          <input type="text" id="chName" />
+        </div>
+
+        <!-- 2D RIG CONTROLS -->
+        <div id="rigControls">
+          <div class="field-row">
+            <div class="field"><label>สีผิว</label><input type="color" id="chSkin" value="#f1c27d" /></div>
+            <div class="field"><label>สีผม</label><input type="color" id="chHairColor" value="#1e1b2e" /></div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>ทรงผม</label>
+              <select id="chHairStyle">
+                <option value="short">ผมสั้น</option>
+                <option value="spiky">ผมตั้ง</option>
+                <option value="long">ผมยาว</option>
+                <option value="bob">ผมบ๊อบ</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>แว่นตา</label>
+              <select id="chGlasses">
+                <option value="none">ไม่ใส่</option>
+                <option value="round">แว่นกลม</option>
+                <option value="square">แว่นเหลี่ยม</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>สีเสื้อ</label><input type="color" id="chShirt" value="#2563eb" /></div>
+            <div class="field"><label>สีกางเกง</label><input type="color" id="chPants" value="#1e293b" /></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>ขนาดหัว (0.8 - 1.35)</label><input type="number" id="chHeadScale" step="0.05" min="0.8" max="1.35" value="1.05" /></div>
+            <div class="field"><label>ความสูงตัว (0.8 - 1.25)</label><input type="number" id="chHeightScale" step="0.05" min="0.8" max="1.25" value="1.0" /></div>
+          </div>
+        </div>
+
+        <!-- PNG SPRITE CONTROLS -->
+        <div id="pngControls" style="display:none;">
+          <p class="hint">อัปโหลดภาพ PNG พื้นใส (ภาพหลัก + ท่าทางเสริม) ระบบจะปรับแสงให้กลืนเข้าฉากมืด หายใจเบาๆ และสั่นเมื่ออยู่ในท่า scared อัตโนมัติ</p>
+          <div class="field">
+            <label>ภาพหลัก (Default / idle)</label>
+            <input type="file" id="pngIdle" accept="image/png,image/webp" />
+          </div>
+          <div class="field-row">
+            <div class="field"><label>ท่า scared (ตกใจ)</label><input type="file" id="pngScared" accept="image/png,image/webp" /></div>
+            <div class="field"><label>ท่า look_up (เงยหน้า)</label><input type="file" id="pngLookUp" accept="image/png,image/webp" /></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>ท่า look_back (หันหลัง)</label><input type="file" id="pngLookBack" accept="image/png,image/webp" /></div>
+            <div class="field"><label>ท่า walk / point</label><input type="file" id="pngWalk" accept="image/png,image/webp" /></div>
+          </div>
+          <div class="field">
+            <label><input type="checkbox" id="pngDarkBlend" checked /> กลืนแสงมืดเข้าบรรยากาศฉาก (Dark Lighting Blend)</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PLANNER AGENT -->
+  <section id="tab-planner" class="tab-panel">
+    <div class="card" style="max-width:780px;">
+      <h2>🧠 Planner Agent (Gemini API) — สร้างสคริปต์ & JSON สตอรี่บอร์ดอัตโนมัติ</h2>
+      <div class="field">
+        <label>Gemini API Key</label>
+        <input type="password" id="geminiKey" placeholder="AIza..." />
+      </div>
+      <div class="field">
+        <label>พล็อตเรื่องหลอน / หัวข้อ (รองรับไทย & ลาว)</label>
+        <textarea id="aiPlot" rows="3">เรื่องหลอน: พนักงานกะดึกร้านสะดวกซื้อได้ยินเสียงเคาะกระจกตอนตี 2 แต่กล้องวงจรปิดไม่เห็นใครเลย</textarea>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>จำนวนฉาก</label><input type="number" id="aiCount" min="3" max="10" value="5" /></div>
+        <div class="field"><label>ภาษาบทพากย์</label><select id="aiLang"><option value="Thai">ภาษาไทย</option><option value="Lao">ภาษาลาว</option></select></div>
+      </div>
+      <button class="btn btn-amber" id="btnGenStory">✨ สร้างตอนใหม่ด้วย Planner Agent</button>
+      <div id="aiStatus" class="status-box" style="display:none;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SYSTEM PROMPT & JSON -->
+  <section id="tab-prompt" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          <span>📜 System Prompt (สำหรับ Multi-Agent / Claude / n8n)</span>
+          <button class="btn btn-amber" id="btnCopyPrompt">📋 คัดลอก Prompt</button>
+        </h2>
+        <pre class="prompt-box" id="sysPromptBox"></pre>
+      </div>
+      <div class="card">
+        <h2>
+          <span>🧾 สตอรี่บอร์ด JSON ปัจจุบัน</span>
+          <button class="btn btn-cyan" id="btnCopyJson">📋 คัดลอก JSON</button>
+        </h2>
+        <pre class="prompt-box" id="jsonBox"></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SYSTEM_PROMPT_TEXT = `ROLE: Storyboard Planner Agent for 2D Horror Storytelling ("หลอนบอกเล่า").
+STRICT RULE: NEVER generate raw SVG coordinates or redraw character anatomy.
+Instead, select from locked character IDs and strict Pose/Expression/Prop enums so proportions NEVER distort.
+
+ALLOWED BACKGROUNDS: shop_night, dark_alley, old_house, bedroom, forest_fog, hospital_hall
+ALLOWED POSES: idle, walk, scared, look_up, look_back, point
+ALLOWED EXPRESSIONS: neutral, shocked, fear, talk
+ALLOWED PROPS: none, flashlight, phone, umbrella, key
+ALLOWED FX: fog, rain, flicker, ghost_behind
+
+OUTPUT ONLY JSON ARRAY:
+[
+  {
+    "title": "Scene title",
+    "charId": "char_1",
+    "bg": "shop_night",
+    "pose": "look_back",
+    "expr": "shocked",
+    "prop": "flashlight",
+    "fx": "ghost_behind",
+    "posX": 38,
+    "duration": 6,
+    "narration": "Spoken script for TTS voiceover"
+  }
+]`;
+
+const state = {
+  characters: [
+    {
+      id: 'char_1', name: 'ต้น (หนุ่มกะดึก)', type: 'rig',
+      skin: '#f1c27d', hairColor: '#1b1826', hairStyle: 'short', glasses: 'round',
+      shirt: '#2563eb', pants: '#1e293b', headScale: 1.05, heightScale: 1.0
+    },
+    {
+      id: 'char_2', name: 'เมย์ (ลูกค้าลึกลับ)', type: 'rig',
+      skin: '#f8d5b0', hairColor: '#0f0e17', hairStyle: 'long', glasses: 'none',
+      shirt: '#7f1d1d', pants: '#111827', headScale: 1.0, heightScale: 0.95
+    }
+  ],
+  scenes: [
+    {
+      id: 1, title: 'เที่ยงคืนหน้าร้านโชห่วย', charId: 'char_1', bg: 'shop_night',
+      pose: 'idle', expr: 'talk', prop: 'phone', fx: 'fog', posX: 36, duration: 6,
+      narration: 'คืนนั้นเวลาตีหนึ่งกว่า ผมกำลังจะปิดร้านโชห่วยตามปกติ แต่จู่ๆ ไฟหน้าร้านก็เริ่มกระพริบแปลกๆ...'
+    },
+    {
+      id: 2, title: 'เสียงก๊อกแก๊กบนเพดาน', charId: 'char_1', bg: 'shop_night',
+      pose: 'look_up', expr: 'neutral', prop: 'flashlight', fx: 'flicker', posX: 44, duration: 6,
+      narration: 'เสียงเหมือนคนลากของหนักๆ ดังมาจากชั้นสอง ทั้งที่วันนี้ทั้งบ้านมีผมอยู่แค่คนเดียว!'
+    },
+    {
+      id: 3, title: 'ใครยืนอยู่ข้างหลัง?', charId: 'char_1', bg: 'dark_alley',
+      pose: 'look_back', expr: 'shocked', prop: 'flashlight', fx: 'ghost_behind', posX: 34, duration: 6.5,
+      narration: 'พอผมส่องไฟฉายหันขวับกลับไป... เงาดำร่างสูงก็ยืนจ้องผมอยู่ห่างออกไปไม่ถึงสองก้าว!'
+    },
+    {
+      id: 4, title: 'วิ่งหนีท่ามกลางสายฝน', charId: 'char_1', bg: 'old_house',
+      pose: 'scared', expr: 'fear', prop: 'key', fx: 'rain', posX: 55, duration: 6,
+      narration: 'มือผมสั่นจนไขกุญแจแทบไม่ออก เสียงกระซิบเย็นๆ ดังอยู่ข้างหูว่า... "ลืมปิดไฟนะ..."'
+    },
+    {
+      id: 5, title: 'ความจริงตอนเช้า', charId: 'char_2', bg: 'bedroom',
+      pose: 'point', expr: 'talk', prop: 'none', fx: 'fog', posX: 48, duration: 6,
+      narration: 'วันรุ่งขึ้นเพื่อนบ้านถึงเพิ่งบอกว่า ร้านนี้เคยมีคนเสียชีวิตบนชั้นสองเมื่อสิบปีก่อน... หลอนบอกเล่า!'
+    }
+  ],
+  currentSceneIdx: 0,
+  currentCharIdx: 0,
+  audioMap: {},
+  playing: false,
+  playAll: false,
+  elapsed: 0,
+  startTime: 0,
+  rafId: null,
+  audioCtx: null,
+  ambNodes: [],
+  activeAudioSrc: null
+};
+
+const $ = id => document.getElementById(id);
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function ensureCtx() {
+  if (!state.audioCtx) state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+  return state.audioCtx;
+}
+
+// ==================== HORROR WEB AUDIO AMBIENCE ====================
+function startHorrorAmbience(dest) {
+  stopHorrorAmbience();
+  if (!$('chkAmbience').checked) return;
+  try {
+    const ctx = ensureCtx();
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.value = 54;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 140;
+    const g = ctx.createGain();
+    g.gain.value = 0.06;
+    osc.connect(filter); filter.connect(g); g.connect(dest || ctx.destination);
+    osc.start();
+    state.ambNodes.push(osc);
+  } catch (e) {}
+}
+function stopHorrorAmbience() {
+  state.ambNodes.forEach(n => { try { n.stop(); } catch(e) {} });
+  state.ambNodes = [];
+}
+
+// ==================== 2D HORROR BACKGROUNDS ====================
+function drawBackground(ctx, bg, W, H, t, fx) {
+  const flicker = fx === 'flicker' && Math.sin(t * 24) > 0.72 ? 0.45 : 1;
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  if (bg === 'shop_night') { g.addColorStop(0, '#090b1a'); g.addColorStop(1, '#1a1626'); }
+  else if (bg === 'dark_alley') { g.addColorStop(0, '#05070e'); g.addColorStop(1, '#121824'); }
+  else if (bg === 'old_house') { g.addColorStop(0, '#140c0a'); g.addColorStop(1, '#261812'); }
+  else if (bg === 'bedroom') { g.addColorStop(0, '#0a0918'); g.addColorStop(1, '#1b1630'); }
+  else if (bg === 'forest_fog') { g.addColorStop(0, '#061214'); g.addColorStop(1, '#0f2224'); }
+  else { g.addColorStop(0, '#0b141a'); g.addColorStop(1, '#17262e'); }
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  // Floor
+  ctx.fillStyle = '#0d0c14';
+  ctx.fillRect(0, H * 0.76, W, H * 0.24);
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.beginPath(); ctx.moveTo(0, H * 0.76); ctx.lineTo(W, H * 0.76); ctx.stroke();
+
+  // Environmental details
+  ctx.save();
+  ctx.globalAlpha = flicker;
+  if (bg === 'shop_night') {
+    // Store shelves & neon sign
+    ctx.fillStyle = '#1e1b2e'; ctx.fillRect(W*0.08, H*0.28, W*0.42, H*0.48);
+    ctx.strokeStyle = '#ff4d4f'; ctx.lineWidth = 3;
+    ctx.strokeRect(W*0.14, H*0.12, 240, 56);
+    ctx.fillStyle = '#ff4d4f'; ctx.font = '800 24px "Noto Sans Thai",sans-serif';
+    ctx.fillText('โชห่วย 24 ชม.', W*0.16, H*0.175);
+    // Window
+    ctx.fillStyle = '#050814'; ctx.fillRect(W*0.62, H*0.18, W*0.28, H*0.36);
+    ctx.strokeStyle = '#334155'; ctx.strokeRect(W*0.62, H*0.18, W*0.28, H*0.36);
+  } else if (bg === 'dark_alley') {
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(0, 0, W*0.22, H*0.76);
+    ctx.fillRect(W*0.78, 0, W*0.22, H*0.76);
+    // Street lamp cone
+    const cone = ctx.createRadialGradient(W*0.5, H*0.12, 10, W*0.5, H*0.5, 360);
+    cone.addColorStop(0, 'rgba(255,210,120,0.35)');
+    cone.addColorStop(1, 'rgba(255,210,120,0)');
+    ctx.fillStyle = cone; ctx.fillRect(0, 0, W, H);
+  } else if (bg === 'forest_fog') {
+    ctx.fillStyle = '#040a0c';
+    for (let i = 0; i < 8; i++) {
+      const tx = i * (W / 7);
+      ctx.fillRect(tx, H*0.1, 32, H*0.66);
+    }
+  } else {
+    // Moonlit window
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(W*0.65, H*0.14, 210, 240);
+    ctx.fillStyle = 'rgba(186,230,253,0.16)'; ctx.fillRect(W*0.66, H*0.15, 190, 220);
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 4;
+    ctx.strokeRect(W*0.65, H*0.14, 210, 240);
+  }
+  ctx.restore();
+
+  // Ghost silhouette behind
+  if (fx === 'ghost_behind') {
+    const gx = W * 0.72 + Math.sin(t * 2) * 8;
+    const gy = H * 0.42 + Math.cos(t * 3) * 6;
+    ctx.save();
+    ctx.globalAlpha = 0.55 + Math.sin(t * 6) * 0.15;
+    ctx.fillStyle = '#030308';
+    ctx.beginPath(); ctx.ellipse(gx, gy, 36, 46, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(gx - 55, gy + 240); ctx.quadraticCurveTo(gx, gy + 20, gx + 55, gy + 240); ctx.fill();
+    // Glowing white eyes
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(gx - 12, gy - 4, 4, 0, Math.PI * 2); ctx.arc(gx + 12, gy - 4, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+}
+
+// ==================== LOCKED 2D RIG & PNG SPRITE CHARACTER ====================
+function drawCharacter(ctx, ch, x, groundY, pose, expr, prop, t, scale = 1) {
+  if (!ch) return;
+  ctx.save();
+  const shakeX = pose === 'scared' ? Math.sin(t * 45) * 4 : 0;
+  const walkBob = pose === 'walk' ? Math.abs(Math.sin(t * 8)) * -10 : Math.sin(t * 2.5) * 2.5;
+  ctx.translate(x + shakeX, groundY + walkBob);
+  ctx.scale(scale, scale);
+
+  // Ground shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.beginPath(); ctx.ellipse(0, 0, 52, 12, 0, 0, Math.PI * 2); ctx.fill();
+
+  if (ch.type === 'png') {
+    const imgs = ch.sprites || {};
+    const img = imgs[pose] || imgs.idle;
+    if (img) {
+      const h = 300;
+      const w = (img.width / Math.max(1, img.height)) * h;
+      ctx.save();
+      if (pose === 'look_back') ctx.scale(-1, 1);
+      if (ch.darkBlend) ctx.filter = 'brightness(0.78) contrast(1.08)';
+      ctx.drawImage(img, -w/2, -h, w, h);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#334155'; ctx.fillRect(-40, -200, 80, 200);
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('No PNG', 0, -100);
+    }
+    ctx.restore();
+    return;
+  }
+
+  // 2D LOCKED PROPORTION RIG
+  const hs = ch.headScale || 1.05;
+  const H = ch.heightScale || 1.0;
+  const facing = pose === 'look_back' ? -1 : 1;
+  ctx.scale(facing, 1);
+
+  const legSwing = pose === 'walk' ? Math.sin(t * 8) * 18 : 0;
+  // Legs
+  ctx.strokeStyle = ch.pants || '#1e293b'; ctx.lineWidth = 22; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-14, -105*H); ctx.lineTo(-16 - legSwing, -10); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(14, -105*H); ctx.lineTo(16 + legSwing, -10); ctx.stroke();
+
+  // Torso
+  ctx.fillStyle = ch.shirt || '#2563eb';
+  ctx.beginPath(); ctx.roundRect(-34, -205*H, 68, 108*H, 18); ctx.fill();
+
+  // Head (with look_up tilt!)
+  ctx.save();
+  ctx.translate(0, -238*H);
+  if (pose === 'look_up') ctx.rotate(-0.32);
+  else if (pose === 'scared') ctx.rotate(0.08);
+  ctx.scale(hs, hs);
+
+  // Face
+  ctx.fillStyle = ch.skin || '#f1c27d';
+  ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.fill();
+
+  // Hair
+  ctx.fillStyle = ch.hairColor || '#1b1826';
+  ctx.beginPath(); ctx.arc(0, -8, 40, Math.PI, 0); ctx.fill();
+  if (ch.hairStyle === 'long') {
+    ctx.fillRect(-40, -10, 14, 72);
+    ctx.fillRect(26, -10, 14, 72);
+  } else if (ch.hairStyle === 'spiky') {
+    ctx.beginPath(); ctx.moveTo(-36,-18); ctx.lineTo(-18,-56); ctx.lineTo(0,-38); ctx.lineTo(20,-58); ctx.lineTo(36,-18); ctx.fill();
+  }
+
+  // Eyes
+  const eyeY = pose === 'look_up' ? -10 : -2;
+  const eyeR = expr === 'shocked' ? 8 : 5;
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(-13, eyeY, eyeR, 0, Math.PI*2); ctx.arc(15, eyeY, eyeR, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#09090b';
+  ctx.beginPath(); ctx.arc(-11, eyeY, eyeR*0.5, 0, Math.PI*2); ctx.arc(17, eyeY, eyeR*0.5, 0, Math.PI*2); ctx.fill();
+
+  if (ch.glasses !== 'none') {
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    if (ch.glasses === 'round') {
+      ctx.beginPath(); ctx.arc(-13, eyeY, 12, 0, Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(15, eyeY, 12, 0, Math.PI*2); ctx.stroke();
+    } else {
+      ctx.strokeRect(-24, eyeY-9, 22, 18); ctx.strokeRect(4, eyeY-9, 22, 18);
+    }
+  }
+
+  // Mouth
+  ctx.strokeStyle = '#3f1d1d'; ctx.lineWidth = 3;
+  if (expr === 'shocked' || expr === 'fear') {
+    ctx.fillStyle = '#450a0a';
+    ctx.beginPath(); ctx.ellipse(2, 18, 8, 11, 0, 0, Math.PI*2); ctx.fill();
+  } else if (expr === 'talk') {
+    const mo = (Math.sin(t * 14) + 1) * 4 + 2;
+    ctx.fillStyle = '#450a0a';
+    ctx.beginPath(); ctx.ellipse(2, 17, 9, mo, 0, 0, Math.PI*2); ctx.fill();
+  } else {
+    ctx.beginPath(); ctx.moveTo(-6, 17); ctx.lineTo(10, 17); ctx.stroke();
+  }
+  ctx.restore();
+
+  // Front Arm + Props
+  ctx.save();
+  ctx.translate(22, -188*H);
+  let armAng = pose === 'point' || prop === 'flashlight' ? -0.35 : (pose === 'scared' ? -1.1 : 0.25);
+  if (pose === 'look_up' && prop === 'flashlight') armAng = -0.95;
+  ctx.rotate(armAng);
+  ctx.strokeStyle = ch.shirt || '#2563eb'; ctx.lineWidth = 18; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(54, 18); ctx.stroke();
+
+  // Props at hand (54, 18)
+  if (prop === 'flashlight') {
+    ctx.fillStyle = '#334155'; ctx.fillRect(48, 10, 28, 14);
+    const beam = ctx.createLinearGradient(76, 17, 440, 17);
+    beam.addColorStop(0, 'rgba(255,244,180,0.52)');
+    beam.addColorStop(1, 'rgba(255,244,180,0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath(); ctx.moveTo(76, 10); ctx.lineTo(440, -110); ctx.lineTo(440, 145); ctx.lineTo(76, 24); ctx.closePath(); ctx.fill();
+  } else if (prop === 'phone') {
+    ctx.fillStyle = '#38bdf8'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 16;
+    ctx.fillRect(50, 2, 16, 26); ctx.shadowBlur = 0;
+  } else if (prop === 'umbrella') {
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(56, 18); ctx.lineTo(56, -70); ctx.stroke();
+    ctx.fillStyle = '#1e1b4b';
+    ctx.beginPath(); ctx.arc(56, -70, 58, Math.PI, 0); ctx.fill();
+  } else if (prop === 'key') {
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(58, 18, 7, 0, Math.PI*2); ctx.moveTo(65, 18); ctx.lineTo(82, 18); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.restore();
+}
+
+function drawWeather(ctx, fx, W, H, t) {
+  if (fx === 'rain') {
+    ctx.strokeStyle = 'rgba(186,230,253,0.45)'; ctx.lineWidth = 2;
+    for (let i = 0; i < 65; i++) {
+      const rx = ((i * 97 + t * 180) % (W + 100)) - 50;
+      const ry = ((i * 131 + t * 900) % (H + 100)) - 50;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 12, ry + 32); ctx.stroke();
+    }
+  } else if (fx === 'fog') {
+    ctx.fillStyle = 'rgba(200,210,235,0.08)';
+    for (let i = 0; i < 4; i++) {
+      const fxX = ((t * 28 + i * 380) % (W + 400)) - 200;
+      ctx.beginPath(); ctx.ellipse(fxX, H * 0.78, 280, 75, 0, 0, Math.PI*2); ctx.fill();
+    }
+  }
+}
+
+function renderStage(scene, t) {
+  const c = $('stage'), ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  drawBackground(ctx, scene.bg, W, H, t, scene.fx);
+  const ch = state.characters.find(x => x.id === scene.charId) || state.characters[0];
+  drawCharacter(ctx, ch, W * ((scene.posX || 35) / 100), H * 0.80, scene.pose, scene.expr, scene.prop, t, 1.15);
+  drawWeather(ctx, scene.fx, W, H, t);
+
+  // Horror header badge
+  ctx.fillStyle = 'rgba(185,28,28,0.88)';
+  ctx.fillRect(32, 26, 210, 42);
+  ctx.fillStyle = '#fff'; ctx.font = '800 22px "Noto Sans Thai",sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('👻 หลอนบอกเล่า', 46, 55);
+
+  // Subtitle bar
+  if (scene.narration) {
+    ctx.fillStyle = 'rgba(6,5,12,0.86)';
+    ctx.fillRect(40, H - 115, W - 80, 88);
+    ctx.strokeStyle = 'rgba(255,77,79,0.5)'; ctx.lineWidth = 2;
+    ctx.strokeRect(40, H - 115, W - 80, 88);
+    ctx.fillStyle = '#fff'; ctx.font = '600 24px "Noto Sans Thai","Noto Sans Lao",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(scene.narration.slice(0, 72), W/2, H - 76);
+    if (scene.narration.length > 72) ctx.fillText(scene.narration.slice(72, 144), W/2, H - 44);
+  }
+}
+
+// ==================== UI & EVENTS ====================
+function refreshUI() {
+  // Character dropdowns & list
+  const scChar = $('scChar'); scChar.innerHTML = '';
+  const cl = $('charList'); cl.innerHTML = '';
+  state.characters.forEach((ch, i) => {
+    const o = document.createElement('option'); o.value = ch.id; o.textContent = `${ch.name} (${ch.type.toUpperCase()})`;
+    scChar.appendChild(o);
+    const d = document.createElement('div');
+    d.className = 'char-item' + (i === state.currentCharIdx ? ' active' : '');
+    d.innerHTML = `<div style="font-weight:700;margin-bottom:4px;">${ch.name}</div><span class="pill ${ch.type==='rig'?'pill-rig':'pill-png'}">${ch.type==='rig'?'2D Locked Rig':'PNG Sprite'}</span>`;
+    d.onclick = () => { state.currentCharIdx = i; loadCharEditor(); refreshUI(); };
+    cl.appendChild(d);
+  });
+
+  // Storyboard
+  const sb = $('storyboard'); sb.innerHTML = '';
+  let tot = 0;
+  state.scenes.forEach((sc, i) => {
+    tot += Number(sc.duration || 6);
+    const d = document.createElement('div');
+    d.className = 'scene-card' + (i === state.currentSceneIdx ? ' active' : '');
+    d.innerHTML = `<div style="font-size:11px;color:var(--amber);font-weight:700;">ฉาก #${i+1} • ${sc.duration}s</div>
+      <div style="font-weight:700;font-size:13px;margin:3px 0;">${sc.title}</div>
+      <div class="hint">${sc.pose} | ${sc.bg} ${state.audioMap[sc.id]?'🔊':''}</div>`;
+    d.onclick = () => selectScene(i);
+    sb.appendChild(d);
+  });
+  $('lblSceneTotal').textContent = `รวม ${tot.toFixed(1)} วินาที (${state.scenes.length} ฉาก)`;
+  $('jsonBox').textContent = JSON.stringify(state.scenes, null, 2);
+}
+
+function selectScene(i) {
+  stopPlay();
+  state.currentSceneIdx = Math.max(0, Math.min(i, state.scenes.length - 1));
+  const sc = state.scenes[state.currentSceneIdx];
+  $('inspNum').textContent = state.currentSceneIdx + 1;
+  $('scTitle').value = sc.title;
+  $('scChar').value = sc.charId;
+  $('scBg').value = sc.bg;
+  $('scPose').value = sc.pose;
+  $('scExpr').value = sc.expr;
+  $('scProp').value = sc.prop;
+  $('scFx').value = sc.fx;
+  $('scPosX').value = sc.posX;
+  $('scDur').value = sc.duration;
+  $('scNarration').value = sc.narration;
+  $('lblSceneAudio').textContent = state.audioMap[sc.id] ? `🔊 โหลดเสียงแล้ว (${state.audioMap[sc.id].duration.toFixed(1)}s)` : 'ยังไม่มีไฟล์เสียง';
+  refreshUI();
+  renderStage(sc, 0);
+}
+
+function loadCharEditor() {
+  const ch = state.characters[state.currentCharIdx];
+  if (!ch) return;
+  $('chName').value = ch.name;
+  $('rigControls').style.display = ch.type === 'rig' ? 'block' : 'none';
+  $('pngControls').style.display = ch.type === 'png' ? 'block' : 'none';
+  if (ch.type === 'rig') {
+    $('chSkin').value = ch.skin; $('chHairColor').value = ch.hairColor;
+    $('chHairStyle').value = ch.hairStyle; $('chGlasses').value = ch.glasses;
+    $('chShirt').value = ch.shirt; $('chPants').value = ch.pants;
+    $('chHeadScale').value = ch.headScale; $('chHeightScale').value = ch.heightScale;
+  } else {
+    $('pngDarkBlend').checked = !!ch.darkBlend;
+  }
+}
+
+// Character preview loop
+let prevT = 0;
+function previewLoop() {
+  prevT += 0.03;
+  const c = $('charPreview');
+  if (c && $('tab-characters').classList.contains('active')) {
+    const ctx = c.getContext('2d');
+    drawBackground(ctx, 'shop_night', c.width, c.height, prevT, 'fog');
+    const ch = state.characters[state.currentCharIdx];
+    drawCharacter(ctx, ch, c.width/2, c.height*0.86, $('previewPose').value, 'neutral', 'flashlight', prevT, 1.0);
+  }
+  requestAnimationFrame(previewLoop);
+}
+previewLoop();
+
+// Playback & Export
+function stopPlay() {
+  state.playing = false;
+  cancelAnimationFrame(state.rafId);
+  stopHorrorAmbience();
+  if (state.activeAudioSrc) { try { state.activeAudioSrc.stop(); } catch(e) {} state.activeAudioSrc = null; }
+}
+function playSceneAudio(sc, dest) {
+  const aud = state.audioMap[sc.id];
+  if (!aud) return;
+  const ctx = ensureCtx();
+  const src = ctx.createBufferSource();
+  src.buffer = aud.buffer;
+  src.connect(dest || ctx.destination);
+  src.start();
+  state.activeAudioSrc = src;
+}
+function startPlay(all) {
+  stopPlay();
+  ensureCtx();
+  state.playing = true; state.playAll = all;
+  if (all) state.currentSceneIdx = 0;
+  state.startTime = performance.now();
+  startHorrorAmbience(state.audioCtx.destination);
+  playSceneAudio(state.scenes[state.currentSceneIdx], state.audioCtx.destination);
+
+  function loop(now) {
+    if (!state.playing) return;
+    const sc = state.scenes[state.currentSceneIdx];
+    const el = (now - state.startTime) / 1000;
+    renderStage(sc, el);
+    $('lblClock').textContent = `${el.toFixed(1)}s / ${sc.duration}s`;
+    if (el >= sc.duration) {
+      if (state.playAll && state.currentSceneIdx < state.scenes.length - 1) {
+        state.currentSceneIdx++;
+        state.startTime = performance.now();
+        playSceneAudio(state.scenes[state.currentSceneIdx], state.audioCtx.destination);
+        refreshUI();
+      } else { stopPlay(); return; }
+    }
+    state.rafId = requestAnimationFrame(loop);
+  }
+  state.rafId = requestAnimationFrame(loop);
+}
+
+async function exportWebm() {
+  stopPlay();
+  const st = $('exportStatus'); st.style.display = 'block'; st.textContent = '🎬 กำลังเรนเดอร์วิดีโอ .webm...';
+  const ctx = ensureCtx();
+  const dest = ctx.createMediaStreamDestination();
+  const stream = new MediaStream([...$('stage').captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  const rec = new MediaRecorder(stream, { mimeType: 'video/webm' });
+  const chunks = [];
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  const done = new Promise(r => rec.onstop = () => r(new Blob(chunks, { type: 'video/webm' })));
+  rec.start();
+  startHorrorAmbience(dest);
+  for (let i = 0; i < state.scenes.length; i++) {
+    const sc = state.scenes[i];
+    st.textContent = `🎬 เรนเดอร์ฉาก ${i+1}/${state.scenes.length}: ${sc.title}`;
+    playSceneAudio(sc, dest);
+    const t0 = performance.now();
+    await new Promise(res => {
+      function f(now) {
+        const el = (now - t0)/1000;
+        renderStage(sc, el);
+        if (el >= sc.duration) res(); else requestAnimationFrame(f);
+      }
+      requestAnimationFrame(f);
+    });
+  }
+  stopHorrorAmbience();
+  rec.stop();
+  const blob = await done;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'lhon_bok_lao_v2.webm'; a.click();
+  st.textContent = '✅ ส่งออกวิดีโอ lhon_bok_lao_v2.webm สำเร็จ!';
+}
+
+// Bindings
+document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); $('tab-' + b.dataset.tab).classList.add('active');
+});
+['scTitle','scChar','scBg','scPose','scExpr','scProp','scFx','scPosX','scDur','scNarration'].forEach(id => {
+  $(id).oninput = () => {
+    const sc = state.scenes[state.currentSceneIdx];
+    sc.title = $('scTitle').value; sc.charId = $('scChar').value; sc.bg = $('scBg').value;
+    sc.pose = $('scPose').value; sc.expr = $('scExpr').value; sc.prop = $('scProp').value;
+    sc.fx = $('scFx').value; sc.posX = Number($('scPosX').value); sc.duration = Number($('scDur').value || 6);
+    sc.narration = $('scNarration').value;
+    refreshUI(); renderStage(sc, 0);
+  };
+});
+['chName','chSkin','chHairColor','chHairStyle','chGlasses','chShirt','chPants','chHeadScale','chHeightScale','pngDarkBlend'].forEach(id => {
+  $(id).oninput = () => {
+    const ch = state.characters[state.currentCharIdx];
+    ch.name = $('chName').value;
+    if (ch.type === 'rig') {
+      ch.skin = $('chSkin').value; ch.hairColor = $('chHairColor').value;
+      ch.hairStyle = $('chHairStyle').value; ch.glasses = $('chGlasses').value;
+      ch.shirt = $('chShirt').value; ch.pants = $('chPants').value;
+      ch.headScale = Number($('chHeadScale').value); ch.heightScale = Number($('chHeightScale').value);
+    } else ch.darkBlend = $('pngDarkBlend').checked;
+    refreshUI();
+  };
+});
+[['pngIdle','idle'],['pngScared','scared'],['pngLookUp','look_up'],['pngLookBack','look_back'],['pngWalk','walk']].forEach(([id, key]) => {
+  $(id).onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const img = new Image();
+    img.onload = () => {
+      const ch = state.characters[state.currentCharIdx];
+      ch.sprites = ch.sprites || {};
+      ch.sprites[key] = img;
+      toast(`✅ อัปโหลด PNG ท่า ${key} แล้ว`);
+    };
+    img.src = URL.createObjectURL(f);
+  };
+});
+
+$('btnNewRig').onclick = () => {
+  state.characters.push({
+    id: 'char_' + Date.now(), name: 'ตัวละคร 2D ใหม่', type: 'rig',
+    skin: '#f1c27d', hairColor: '#27272a', hairStyle: 'spiky', glasses: 'none',
+    shirt: '#059669', pants: '#18181b', headScale: 1.05, heightScale: 1.0
+  });
+  state.currentCharIdx = state.characters.length - 1;
+  loadCharEditor(); refreshUI();
+};
+$('btnNewPng').onclick = () => {
+  state.characters.push({ id: 'png_' + Date.now(), name: 'ตัวละคร PNG ใหม่', type: 'png', darkBlend: true, sprites: {} });
+  state.currentCharIdx = state.characters.length - 1;
+  loadCharEditor(); refreshUI();
+};
+$('btnPlayScene').onclick = () => startPlay(false);
+$('btnPlayAll').onclick = () => startPlay(true);
+$('btnStop').onclick = stopPlay;
+$('btnExportWebm').onclick = exportWebm;
+$('btnAddScene').onclick = () => {
+  state.scenes.push({
+    id: Date.now(), title: 'ฉากใหม่', charId: state.characters[0].id, bg: 'dark_alley',
+    pose: 'idle', expr: 'neutral', prop: 'flashlight', fx: 'fog', posX: 40, duration: 6, narration: 'ข้อความบทพากย์...'
+  });
+  selectScene(state.scenes.length - 1);
+};
+$('btnDelScene').onclick = () => {
+  if (state.scenes.length <= 1) return;
+  state.scenes.splice(state.currentSceneIdx, 1);
+  selectScene(Math.max(0, state.currentSceneIdx - 1));
+};
+$('btnUploadSceneAudio').onclick = () => $('fileSceneAudio').click();
+$('fileSceneAudio').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const ctx = ensureCtx();
+  const buf = await ctx.decodeAudioData(await f.arrayBuffer());
+  const sc = state.scenes[state.currentSceneIdx];
+  state.audioMap[sc.id] = { buffer: buf, duration: buf.duration };
+  sc.duration = Number((buf.duration + 0.5).toFixed(1));
+  selectScene(state.currentSceneIdx);
+  toast('🔊 อัปโหลดเสียงพากย์ & ซิงก์เวลาแล้ว!');
+};
+$('btnClearSceneAudio').onclick = () => {
+  delete state.audioMap[state.scenes[state.currentSceneIdx].id];
+  selectScene(state.currentSceneIdx);
+};
+$('btnCopyPrompt').onclick = () => { navigator.clipboard.writeText(SYSTEM_PROMPT_TEXT); toast('📋 คัดลอก System Prompt แล้ว'); };
+$('btnCopyJson').onclick = () => { navigator.clipboard.writeText($('jsonBox').textContent); toast('📋 คัดลอก JSON แล้ว'); };
+
+$('btnGenStory').onclick = async () => {
+  const key = $('geminiKey').value.trim();
+  if (!key) return toast('⚠️ ใส่ Gemini API Key ก่อน');
+  const st = $('aiStatus'); st.style.display = 'block'; st.textContent = '🔍 กำลังตรวจสอบโมเดล Gemini...';
+  try {
+    let modelName = 'models/gemini-2.5-flash';
+    const listRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+      headers: { 'x-goog-api-key': key }
+    });
+    if (listRes.ok) {
+      const listData = await listRes.json();
+      const supported = (listData.models || []).filter(
+        m =>
+          Array.isArray(m.supportedGenerationMethods) &&
+          m.supportedGenerationMethods.includes('generateContent') &&
+          !/tts|image|audio|embedding|imagen|veo|lyria|robotics|computer-use|live/i.test(m.name)
+      );
+      const preferred =
+        supported.find(m => /^models\/gemini-2\.5-flash$/i.test(m.name)) ||
+        supported.find(m => /^models\/gemini-3(\.\d+)?-flash/i.test(m.name)) ||
+        supported.find(m => /^models\/gemini-2\.5-pro$/i.test(m.name)) ||
+        supported.find(m => /flash/i.test(m.name)) ||
+        supported[0];
+      if (preferred) modelName = preferred.name;
+    }
+
+    st.textContent = `🧠 กำลังให้ Planner Agent (${modelName.replace('models/', '')}) สร้างสตอรี่บอร์ด...`;
+
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/${modelName}:generateContent`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': key
+      },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: SYSTEM_PROMPT_TEXT + `\nPlot: ${$('aiPlot').value}\nLanguage: ${$('aiLang').value}\nScenes: ${$('aiCount').value}\nAvailable charIds: ${state.characters.map(c=>c.id).join(', ')}` }] }],
+        generationConfig: { responseMimeType: 'application/json' }
+      })
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`HTTP ${res.status} (${modelName}): ${errText}`);
+    }
+    const data = await res.json();
+    let raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+    raw = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+    const arr = JSON.parse(raw);
+    if (Array.isArray(arr) && arr.length) {
+      state.scenes = arr.map((s, idx) => ({ ...s, id: idx + 1, charId: s.charId || state.characters[0].id }));
+      selectScene(0);
+      st.textContent = `✅ สร้างตอนใหม่ ${state.scenes.length} ฉากสำเร็จ!`;
+    } else {
+      throw new Error('ไม่ได้รับรายการฉากจาก AI');
+    }
+  } catch (e) { st.textContent = '❌ ผิดพลาด: ' + e.message; }
+};
+
+function loadSavedKeys() {
+  try {
+    const gk = localStorage.getItem('studio_gemini_api_key');
+    if (gk !== null) $('geminiKey').value = gk;
+  } catch (e) {}
+}
+$('geminiKey').addEventListener('input', e => {
+  try { localStorage.setItem('studio_gemini_api_key', e.target.value.trim()); } catch (err) {}
+});
+window.addEventListener('storage', loadSavedKeys);
+window.addEventListener('message', e => {
+  if (e.data && e.data.type === 'STUDIO_HUB_SYNC_KEYS') {
+    $('geminiKey').value = e.data.gemini || '';
+  }
+});
+
+loadSavedKeys();
+$('sysPromptBox').textContent = SYSTEM_PROMPT_TEXT;
+loadCharEditor();
+selectScene(0);
+</script>
+</body>
+</html>

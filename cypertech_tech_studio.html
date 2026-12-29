@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cypertech Tech Studio v2 — System Design Video & Post Creator</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: #0e1526;
+    --panel-2: #141e35;
+    --border: #223052;
+    --text: #e6eefc;
+    --muted: #8ea3c9;
+    --cyan: #00e5ff;
+    --green: #00ff9d;
+    --purple: #9d4edd;
+    --amber: #ffb703;
+    --danger: #ff4d6d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans Lao', 'Noto Sans Thai', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: linear-gradient(90deg, #0b1222 0%, #101b33 100%);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--cyan), var(--green), var(--purple));
+    display: grid; place-items: center;
+    font-weight: 800; color: #050811; font-size: 18px;
+    box-shadow: 0 0 18px rgba(0,229,255,0.35);
+  }
+  .brand h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: 0.2px; }
+  .brand small { color: var(--cyan); font-size: 11px; display: block; }
+  .tabs {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: var(--panel-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 13px;
+    transition: all .15s;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--cyan); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(0,229,255,0.18), rgba(0,255,157,0.14));
+    color: var(--cyan);
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px rgba(0,229,255,0.2);
+  }
+  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.btn {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all .15s;
+  }
+  button.btn:hover { border-color: var(--cyan); transform: translateY(-1px); }
+  button.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  button.btn-primary {
+    background: linear-gradient(135deg, #00b4d8, #00e5ff);
+    color: #04101a; border: none;
+  }
+  button.btn-green {
+    background: linear-gradient(135deg, #00c896, #00ff9d);
+    color: #04160e; border: none;
+  }
+  button.btn-purple {
+    background: linear-gradient(135deg, #7b2cbf, #9d4edd);
+    color: #fff; border: none;
+  }
+  button.btn-danger {
+    background: linear-gradient(135deg, #d90429, #ff4d6d);
+    color: #fff; border: none;
+  }
+
+  main { flex: 1; padding: 16px 20px; max-width: 1600px; width: 100%; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .studio-grid {
+    display: grid;
+    grid-template-columns: 1fr 370px;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1100px) {
+    .studio-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .card h2, .card h3 {
+    margin: 0 0 10px 0;
+    font-size: 14.5px;
+    color: var(--cyan);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .canvas-toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .toolbar-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  select, input[type="text"], input[type="password"], input[type="number"], textarea {
+    background: #0a1020;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+  select:focus, input:focus, textarea:focus { border-color: var(--cyan); }
+  .stage-wrap {
+    background: #03060c;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    min-height: 360px;
+    position: relative;
+    overflow: hidden;
+  }
+  canvas#stage {
+    max-width: 100%;
+    max-height: 520px;
+    border-radius: 6px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.65);
+    background: #050a14;
+  }
+  .playback-bar {
+    margin-top: 10px;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .progress-wrap {
+    flex: 1; min-width: 180px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .progress-track {
+    flex: 1; height: 8px; background: #0a1020; border-radius: 99px;
+    overflow: hidden; border: 1px solid var(--border); cursor: pointer;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--green));
+    transition: width 0.08s linear;
+  }
+  .storyboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .scene-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    cursor: pointer;
+    transition: all .15s;
+    position: relative;
+  }
+  .scene-card:hover { border-color: var(--cyan); }
+  .scene-card.active {
+    border-color: var(--green);
+    background: rgba(0,255,157,0.08);
+    box-shadow: 0 0 12px rgba(0,255,157,0.18);
+  }
+  .scene-badge {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; color: var(--cyan); font-weight: 700; margin-bottom: 4px;
+  }
+  .scene-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; line-height: 1.3; }
+  .scene-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+  .audio-pill {
+    display: inline-block; padding: 2px 6px; border-radius: 99px; font-size: 10px; font-weight: 700;
+  }
+  .audio-pill.ok { background: rgba(0,255,157,0.16); color: var(--green); }
+  .audio-pill.none { background: rgba(255,183,3,0.14); color: var(--amber); }
+
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  .field input[type="text"], .field textarea, .field select, .field input[type="number"], .field input[type="password"] {
+    width: 100%;
+  }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 960px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .teleprompter {
+    background: #060a14;
+    border: 1px solid var(--cyan);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 18px;
+    line-height: 1.7;
+    color: #fff;
+    min-height: 100px;
+    margin-bottom: 10px;
+  }
+  .meter-bar {
+    height: 12px; background: #0a1020; border-radius: 6px; overflow: hidden;
+    border: 1px solid var(--border); margin: 8px 0;
+  }
+  .meter-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--green), var(--amber), var(--danger));
+    transition: width 0.05s linear;
+  }
+  .status-box {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.25);
+    color: var(--cyan);
+  }
+  .voice-list {
+    max-height: 360px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .voice-row {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .post-preview {
+    white-space: pre-wrap;
+    background: #080d1a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    max-height: 440px;
+    overflow-y: auto;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .hint { font-size: 11.5px; color: var(--muted); }
+  .slider-row { display: flex; align-items: center; gap: 10px; }
+  .slider-row input[type="range"] { flex: 1; accent-color: var(--cyan); }
+  .toast {
+    position: fixed; bottom: 18px; right: 18px;
+    background: #10203a; color: #fff;
+    border: 1px solid var(--cyan);
+    padding: 10px 16px; border-radius: 10px;
+    font-size: 13px; font-weight: 600;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.6);
+    opacity: 0; pointer-events: none; transform: translateY(10px);
+    transition: all .2s; z-index: 9999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-logo">C</div>
+    <div>
+      <h1>Cypertech Tech Studio v2</h1>
+      <small>System Design Video, Voiceover & Facebook Post Creator • Learn Grow Together</small>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="studio">1. ສະຕູດິໂອ & ສະຕໍຣີບອດ</button>
+    <button class="tab-btn" data-tab="audio">2. ສຽງພາກ (3 ແບບ) & Mixer</button>
+    <button class="tab-btn" data-tab="planner">3. AI ວາງແຜນບົດສອນ & ໂພສ FB</button>
+  </div>
+  <div class="top-actions">
+    <button class="btn" id="btnExportPNG">🖼️ ບັນທຶກຮູບ .png</button>
+    <button class="btn" id="btnExportAllPNG">📚 ດາວໂຫຼດທຸກສໄລ້</button>
+    <button class="btn btn-green" id="btnExportVideo">🎬 ສົ່ງອອກວິດີໂອ (.webm)</button>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: STUDIO -->
+  <section id="tab-studio" class="tab-panel active">
+    <div class="studio-grid">
+      <div>
+        <div class="card">
+          <div class="canvas-toolbar">
+            <div class="toolbar-group">
+              <label class="hint">ທີມ:</label>
+              <select id="selTheme">
+                <option value="neon">Cypertech Neon (ມືດ)</option>
+                <option value="whiteboard">Clean Whiteboard (ຂາວ)</option>
+              </select>
+              <label class="hint">ຂະໜາດ:</label>
+              <select id="selAspect">
+                <option value="16:9">16:9 YouTube (1280×720)</option>
+                <option value="9:16">9:16 Reels/TikTok (720×1280)</option>
+                <option value="1:1">1:1 Facebook Post (1080×1080)</option>
+              </select>
+              <label class="hint">
+                <input type="checkbox" id="chkOwl" checked /> ສະແດງນົກຮູກ Cypertech
+              </label>
+              <label class="hint">
+                <input type="checkbox" id="chkSub" checked /> ຊັບໄຕເຕິລ
+              </label>
+            </div>
+            <div class="toolbar-group">
+              <button class="btn" id="btnUploadMascot">🦉 ໃສ່ຮູບມາສຄອດ PNG</button>
+              <input type="file" id="fileMascot" accept="image/png,image/webp,image/jpeg" hidden />
+            </div>
+          </div>
+
+          <div class="stage-wrap">
+            <canvas id="stage" width="1280" height="720"></canvas>
+          </div>
+
+          <div class="playback-bar">
+            <div class="toolbar-group">
+              <button class="btn btn-primary" id="btnPlayScene">▶ ຫຼິ້ນສາກນີ້</button>
+              <button class="btn btn-green" id="btnPlayAll">▶▶ ຫຼິ້ນທັງໝົດ</button>
+              <button class="btn" id="btnStop">⏹ ຢຸດ</button>
+            </div>
+            <div class="progress-wrap">
+              <span id="lblTime" class="mono">00:00 / 00:00</span>
+              <div class="progress-track" id="progressTrack">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+            </div>
+            <div class="toolbar-group">
+              <button class="btn" id="btnAddScene">＋ ເພີ່ມສາກ</button>
+              <button class="btn btn-danger" id="btnDelScene">🗑 ລົບສາກ</button>
+            </div>
+          </div>
+          <div id="exportStatus" class="status-box" style="display:none;"></div>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <h3>
+            <span>📑 ສະຕໍຣີບອດ (10 ສາກ System Design: ຈາກ 10 ຄົນ ສູ່ 1,000,000 ຄົນ)</span>
+            <span class="hint" id="lblTotalDur">ລວມເວລາ: --</span>
+          </h3>
+          <div class="storyboard" id="storyboard"></div>
+        </div>
+      </div>
+
+      <!-- INSPECTOR -->
+      <aside class="card">
+        <h2>
+          <span>🎛️ ປັບແຕ່ງສາກ #<span id="inspNum">1</span></span>
+          <span class="audio-pill none" id="inspAudioPill">ຍັງບໍ່ມີສຽງ</span>
+        </h2>
+        <div class="field">
+          <label>ປ້າຍຫົວຂໍ້ (Badge)</label>
+          <input type="text" id="inpBadge" />
+        </div>
+        <div class="field">
+          <label>ຫົວຂໍ້ສາກ (Title)</label>
+          <input type="text" id="inpTitle" />
+        </div>
+        <div class="field">
+          <label>ຄຳອະທິບາຍສັ້ນ / ຈຸດສຳຄັນ (Subtitle)</label>
+          <input type="text" id="inpSub" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>ແຜນພາບແອນິເມຊັນ (Diagram)</label>
+            <select id="inpDiagram">
+              <option value="single_server">1. Client → Server → DB</option>
+              <option value="load_balancer">2. Load Balancer + Stateless</option>
+              <option value="cache_index">3. B-Tree Index & Redis Cache</option>
+              <option value="replicas_sharding">4. Replicas & Sharding</option>
+              <option value="cdn_object">5. Object Storage & CDN</option>
+              <option value="message_queue">6. Message Queue & Workers</option>
+              <option value="idempotency">7. Idempotency Key & Upsert</option>
+              <option value="rate_limiting">8. Token Bucket Rate Limit</option>
+              <option value="circuit_breaker">9. Timeout, Retry & Circuit Breaker</option>
+              <option value="whole_system">10. The Whole System (1M Users)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>ໄລຍະເວລາສາກ (ວິນາທີ)</label>
+            <input type="number" id="inpDur" min="2" max="120" step="0.5" />
+          </div>
+        </div>
+        <div class="field">
+          <label>ບົດພາກ & ຊັບໄຕເຕິລ (Narration Script)</label>
+          <textarea id="inpScript" rows="4"></textarea>
+        </div>
+        <div class="field">
+          <label>ຂໍ້ຄວາມຈຸດເດັ່ນໃນສໄລ້ (ແຍກດ້ວຍເຄື່ອງໝາຍ | )</label>
+          <input type="text" id="inpPoints" />
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
+        <h3>🎙️ ທາງລັດສຽງພາກສາກນີ້</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          <button class="btn btn-purple" id="btnQuickEleven">⚡ ເຈນ ElevenLabs</button>
+          <button class="btn" id="btnQuickUpload">📂 ອັບໂຫຼດ MP3/WAV</button>
+          <input type="file" id="fileQuickAudio" accept="audio/*" hidden />
+          <button class="btn btn-danger" id="btnQuickMic">🔴 ອັດສຽງໄມ</button>
+          <button class="btn" id="btnQuickClearAudio">✖ ລ້າງສຽງ</button>
+        </div>
+        <audio id="inspAudioPlayer" controls style="width:100%;height:34px;display:none;"></audio>
+        <p class="hint" style="margin:6px 0 0;">ເມື່ອໃສ່ສຽງພາກ, ລະບົບຈະຊິງຄ໌ເວລາສາກໃຫ້ພໍດີກັບຄວາມຍາວສຽງອັດຕະໂນມັດ (+0.5s) ແລະ ນົກຮູກຈະຂະຫຍັບປາກຕາມສຽງ.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TAB 2: AUDIO & VOICEOVER -->
+  <section id="tab-audio" class="tab-panel">
+    <div class="grid-3">
+      <!-- Mode 1: ElevenLabs -->
+      <div class="card">
+        <h2>⚡ ແບບທີ 1: ElevenLabs AI Voice</h2>
+        <div class="field">
+          <label>ElevenLabs API Key</label>
+          <input type="password" id="elApiKey" placeholder="sk_..." />
+        </div>
+        <div class="field">
+          <label>Model</label>
+          <select id="elModel">
+            <option value="eleven_multilingual_v2">eleven_multilingual_v2 (ແນະນຳສຳລັບລາວ/ໄທ)</option>
+            <option value="eleven_flash_v2_5">eleven_flash_v2_5 (ໄວ & ປະຢັດ)</option>
+            <option value="eleven_turbo_v2_5">eleven_turbo_v2_5</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ເລືອກສຽງ (Voice ID)</label>
+          <div style="display:flex;gap:6px;">
+            <select id="elVoiceSelect" style="flex:1;">
+              <option value="21m00Tcm4TlvDq8ikWAM">Rachel (Default)</option>
+              <option value="pNInz6obpgDQGcFmaJgB">Adam (Male)</option>
+            </select>
+            <button class="btn" id="btnFetchVoices">🔄 Fetch Voices</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>ຫຼື ໃສ່ Custom Voice ID ເອງ (Clone Voice)</label>
+          <input type="text" id="elCustomVoiceId" placeholder="ວາງ Voice ID ຂອງທ່ານ (ຖ້າມີ)" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-purple" id="btnElGenCurrent">⚡ ເຈນສະເພາະສາກປັດຈຸບັນ</button>
+          <button class="btn btn-green" id="btnElGenAll">⚡ ເຈນທຸກສາກອັດຕະໂນມັດ</button>
+        </div>
+        <div id="elStatus" class="status-box" style="display:none;"></div>
+      </div>
+
+      <!-- Mode 2: Upload MP3/WAV -->
+      <div class="card">
+        <h2>📂 ແບບທີ 2: ອັບໂຫຼດໄຟລ໌ MP3 / WAV</h2>
+        <p class="hint">ເໝາະສຳລັບຜູ້ທີ່ເຈນສຽງພາກຈາກ ElevenLabs ຫຼື ຕັດຕໍ່ສຽງໄວ້ແລ້ວ. ກົດອັບໂຫຼດຫຼາຍໄຟລ໌ພ້ອມກັນເພື່ອຈັບຄູ່ຕາມລຳດັບສາກ 1 → 10.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button class="btn btn-primary" id="btnBulkAudio">📂 ອັບໂຫຼດຫຼາຍໄຟລ໌ພ້ອມກັນ (Bulk)</button>
+          <input type="file" id="fileBulkAudio" accept="audio/*" multiple hidden />
+        </div>
+        <div class="voice-list" id="voiceList"></div>
+      </div>
+
+      <!-- Mode 3: Mic + Teleprompter -->
+      <div class="card">
+        <h2>🎙️ ແບບທີ 3: ອັດສຽງຜ່ານໄມ + Teleprompter</h2>
+        <div class="field">
+          <label>ເລືອກສາກທີ່ຈະອັດສຽງ:</label>
+          <select id="recSceneSelect"></select>
+        </div>
+        <div class="teleprompter" id="teleprompterBox"></div>
+        <label class="hint">ລະດັບສຽງໄມ (Mic Level)</label>
+        <div class="meter-bar"><div class="meter-fill" id="micMeter"></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <button class="btn btn-danger" id="btnStartRec">🔴 ເລີ່ມອັດສຽງ</button>
+          <button class="btn" id="btnStopRec" disabled>⏹ ຢຸດ & ບັນທຶກໃສ່ສາກ</button>
+          <button class="btn" id="btnNextRecScene">⏭ ສາກຖັດໄປ</button>
+        </div>
+        <div id="recStatus" class="status-box" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- Audio Mixer -->
+    <div class="card" style="margin-top:16px;">
+      <h2>🎚️ Audio Mixer (ລວມສຽງພາກ + SFX + ເພງພື້ນຫຼັງ BGM ເຂົ້າໄຟລ໌ວິດີໂອ .webm)</h2>
+      <div class="grid-3">
+        <div>
+          <label class="hint">ລະດັບສຽງພາກ (Voiceover): <b id="lblVolVoice">100%</b></label>
+          <div class="slider-row">
+            <input type="range" id="volVoice" min="0" max="1.5" step="0.05" value="1" />
+          </div>
+        </div>
+        <div>
+          <label class="hint">ລະດັບສຽງເອັບເຟັກ (UI/Diagram SFX): <b id="lblVolSfx">35%</b></label>
+          <div class="slider-row">
+            <input type="range" id="volSfx" min="0" max="1" step="0.05" value="0.35" />
+          </div>
+        </div>
+        <div>
+          <label class="hint">ລະດັບເພງພື້ນຫຼັງ (BGM): <b id="lblVolBgm">18%</b></label>
+          <div class="slider-row">
+            <input type="range" id="volBgm" min="0" max="0.8" step="0.02" value="0.18" />
+          </div>
+          <div style="margin-top:6px;display:flex;gap:6px;align-items:center;">
+            <button class="btn" id="btnUploadBgm">🎵 ອັບໂຫຼດເພງ BGM (.mp3)</button>
+            <input type="file" id="fileBgm" accept="audio/*" hidden />
+            <span class="hint" id="lblBgmName">ຍັງບໍ່ໄດ້ເລືອກເພງ</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: AI PLANNER & FB POST -->
+  <section id="tab-planner" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>🤖 Gemini AI ວາງແຜນບົດສອນໃໝ່ (Auto Storyboard)</h2>
+        <div class="field">
+          <label>Gemini API Key</label>
+          <input type="password" id="geminiApiKey" placeholder="AIza..." />
+        </div>
+        <div class="field">
+          <label>ຫົວຂໍ້ທີ່ຢາກໃຫ້ສອນ (ລາວ / ໄທ / ອັງກິດ)</label>
+          <input type="text" id="aiTopic" value="ພື້ນຖານ Cybersecurity ສຳລັບເຈົ້າຂອງທຸລະກິດ ແລະ ມືໃໝ່" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>ພາສາຂອງບົດສອນ</label>
+            <select id="aiLang">
+              <option value="Lao">ພາສາລາວ (Lao)</option>
+              <option value="Thai">ພາສາໄທ (Thai)</option>
+              <option value="English">English</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>ຈຳນວນສາກ</label>
+            <input type="number" id="aiSceneCount" min="4" max="12" value="6" />
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btnAiGenerate">✨ ສ້າງບົດສອນ + ໂພສ FB ດ້ວຍ Gemini</button>
+          <button class="btn" id="btnResetPreset">↺ ກັບໄປບົດສອນ System Design (10 ສາກ)</button>
+        </div>
+        <div id="aiStatus" class="status-box" style="display:none;"></div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+        <h3>🧾 Project JSON (ສຳຮອງ / ນຳເຂົ້າ)</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" id="btnDownloadJson">💾 ດາວໂຫຼດ Project JSON</button>
+          <button class="btn" id="btnImportJson">📥 ນຳເຂົ້າ JSON</button>
+          <input type="file" id="fileImportJson" accept=".json" hidden />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>📘 ແຄັບຊັນໂພສ Facebook ພ້ອມໂພສ (Cypertech)</span>
+          <button class="btn btn-green" id="btnCopyPost">📋 ຄັດລອກໂພສ Facebook</button>
+        </h2>
+        <div class="post-preview" id="fbPostText" contenteditable="true"></div>
+        <p class="hint" style="margin-top:8px;">ທ່ານສາມາດແກ້ໄຂຂໍ້ຄວາມໂພສໂດຍກົງໃນກ່ອງດ້ານເທິງ ແລ້ວກົດ <b>ຄັດລອກໂພສ Facebook</b> ໄປວາງຄູ່ກັບຮູບສໄລ້ Carousel ຫຼື ຄລິບວິດີໂອໄດ້ເລີຍ.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== DEFAULT PRESET DATA (System Design 10 Scenes in Lao) ====================
+const DEFAULT_FB_POST = `🚀 ສະຫຼຸບພື້ນຖານ System Design: ຈາກຜູ້ໃຊ້ 10 ຄົນ ສູ່ 1,000,000 ຄົນ! (ສະບັບເຂົ້າໃຈງ່າຍ)
+
+ເຄີຍເບິ່ງແຜນພາບລະບົບໄອທີໃຫຍ່ໆ ແລ້ວງົງບໍ່ວ່າ Load Balancer, Cache, Sharding, CDN ຫຼື Message Queue ມີໄວ້ເຮັດຫຍັງ?
+ຄວາມຈິງແລ້ວ "ທຸກກ່ອງໃນລະບົບ ຖືກເພີ່ມເຂົ້າມາເພື່ອແກ້ບັນຫາຕົວຈິງ" ຕອນລະບົບເລີ່ມເຕີບໃຫຍ່:
+
+1️⃣ 10 ຄົນ: ໃຊ້ແຄ່ Client → Server → Database ເຄື່ອງດຽວກໍເອົາຢູ່ (ວັດຜົນດ້ວຍ Latency & Throughput)
+2️⃣ 10,000 ຄົນ: Server ລົ້ມ! ແກ້ດ້ວຍການ Scale Out + ໃສ່ Load Balancer ກະຈາຍງານ ແລະ ເຮັດ Server ເປັນ Stateless
+3️⃣ Database ຊ້າ: ໃສ່ B-Tree Index ຊ່ວຍຄົ້ນຫາໄວຂຶ້ນ 500 ເທົ່າ + ໃຊ້ Redis Cache ຈື່ຄຳຕອບທີ່ຖາມຊ້ຳໆ
+4️⃣ 1,000,000 ຄົນ: ແຍກ Read Replicas ຊ່ວຍອ່ານ + ເຮັດ Sharding ແບ່ງຖານຂໍ້ມູນຊ່ວຍຂຽນ (ໃຊ້ Consistent Hashing)
+5️⃣ ຮູບພາບໂຫຼດຊ້າ: ຍ້າຍໄຟລ໌ໃຫຍ່ໄປ Object Storage (S3) + ໃຊ້ CDN ວາງໄຟລ໌ໄວ້ໃກ້ຜູ້ໃຊ້ທົ່ວໂລກ
+6️⃣ ງານໜັກຕ້ອງລໍຖ້າດົນ: ໃຊ້ Message Queue & Workers ໄປເຮັດວຽກເບື້ອງຫຼັງແບບ Async
+7️⃣ ກົດຊ້ຳ / ເນັດຫຼຸດ: ໃຊ້ Idempotency Key & Upsert ປ້ອງກັນຂໍ້ມູນຊ້ຳ ຫຼື ຕັດເງິນສອງເທື່ອ
+8️⃣ ກັນ Bot ຍິງຖະຫຼົ່ມ: ໃສ່ Rate Limiting (Token Bucket) ບລັອກຄຳຂໍທີ່ເກີນຂອບເຂດດ້ວຍ Error 429
+9️⃣ ປ້ອງກັນລະບົບລົ້ມລາມ: ໃຊ້ Timeout, Retry + Backoff, Circuit Breaker ແລະ ຕິດຕາມຜ່ານ Monitoring (4 Golden Signals)
+
+💡 ຫຼັກການສຳຄັນ: "ເລີ່ມຈາກລະບົບທີ່ງ່າຍທີ່ສຸດກ່ອນ ແລ້ວຄ່ອຍເພີ່ມແຕ່ລະສ່ວນເມື່ອຮູ້ວ່າມັນແກ້ບັນຫາຫຍັງ!"
+
+ກົດ Save ໂພສນີ້ໄວ້ອ່ານທົບທວນ ຫຼື ຄອມເມັ້ນບອກໄດ້ເລີຍວ່າຕອນໜ້າຢາກໃຫ້ Cypertech ສອນເລື່ອງໄອທີໃດອີກ! 👇
+
+#Cypertech #LearnGrowTogether #SystemDesign #ຄວາມຮູ້ໄອທີ #ສອນຂຽນໂປຣແກຣມ #LaosTech`;
+
+const DEFAULT_SCENES = [
+  {
+    id: 1, badge: "EP.01 • 10 USERS", title: "1 ຄຳຂໍ: Client, Server & Database",
+    sub: "ຈຸດເລີ່ມຕົ້ນຂອງທຸກແອັບ — ວັດຄວາມໄວດ້ວຍ Latency & Throughput",
+    diagram: "single_server", duration: 9,
+    points: "HTTP Request & API|Latency ~200ms|Throughput ~500 req/s",
+    script: "ເລີ່ມຕົ້ນຈາກຜູ້ໃຊ້ 10 ຄົນ ມືຖືຫຼື Client ຈະສົ່ງຄຳຂໍ HTTP ຜ່ານ API ໄປຫາ Server ແລ້ວບັນທຶກລົງ Database ເຄື່ອງດຽວ. ເຮົາວັດສຸຂະພາບລະບົບດ້ວຍ 2 ຄ່າຄື Latency ຄວາມໄວຕໍ່ຄັ້ງ ແລະ Throughput ຈຳນວນຄຳຂໍຕໍ່ວິນາທີ."
+  },
+  {
+    id: 2, badge: "EP.02 • 10,000 USERS", title: "Load Balancer & Stateless Servers",
+    sub: "ເມື່ອ Server ເຄື່ອງດຽວ CPU 100% ຕ້ອງຂະຫຍາຍແບບ Scale Out",
+    diagram: "load_balancer", duration: 10,
+    points: "Scale Out ຫຼາຍເຄື່ອງ|Round Robin + Health Check|ແຍກ Session ອອກ (Stateless)",
+    script: "ເມື່ອຄົນເຂົ້າມາພ້ອມກັນ 10,000 ຄົນ Server ເຄື່ອງດຽວຈະຄ້າງ ແລະ ຂຶ້ນ 503. ທາງແກ້ຄືເພີ່ມຫຼາຍເຄື່ອງ ໃສ່ Load Balancer ກະຈາຍງານ ພ້ອມຍ້າຍ Session ໄປເກັບບ່ອນກາງເພື່ອໃຫ້ທຸກ Server ເປັນ Stateless."
+  },
+  {
+    id: 3, badge: "EP.03 • DATABASE SPEED", title: "B-Tree Index & Redis Cache",
+    sub: "ແກ້ບັນຫາຄົ້ນຫາຊ້າ ແລະ ການຖາມຂໍ້ມູນຊ້ຳໆ 5,000 ເທື່ອ/ວິນາທີ",
+    diagram: "cache_index", duration: 10,
+    points: "Index ໄວຂຶ້ນ 500 ເທົ່າ|Redis Cache ໃນ RAM|Cache Invalidation & TTL",
+    script: "ຕໍ່ມາ Database ເລີ່ມຊ້າເພາະຕ້ອງໄລ່ອ່ານທຸກແຖວ. ເຮົາໃສ່ Index ຄືສາລະບານປຶ້ມ ເຮັດໃຫ້ຄົ້ນຫາໄວຂຶ້ນ 500 ເທົ່າ ແລະ ໃສ່ Redis Cache ຈື່ຄຳຕອບທີ່ຄົນຖາມຊ້ຳໆ ພ້ອມຕັ້ງ TTL ກັນຂໍ້ມູນເກົ່າ."
+  },
+  {
+    id: 4, badge: "EP.04 • 1,000,000 USERS", title: "Read Replicas & Database Sharding",
+    sub: "ແບ່ງເບົາການອ່ານດ້ວຍ Replicas ແລະ ແບ່ງການຂຽນດ້ວຍ Sharding",
+    diagram: "replicas_sharding", duration: 10,
+    points: "Primary ຂຽນ / Replicas ອ່ານ|Sharding ແບ່ງຖານຂໍ້ມູນ|Consistent Hashing Ring",
+    script: "ເມື່ອຜູ້ໃຊ້ແຕະ 1 ລ້ານຄົນ Database ເຄື່ອງດຽວຮັບບໍ່ໄຫວ. ເຮົາສ້າງ Read Replicas ຊ່ວຍອ່ານ ແລະ ສຳຮອງຂໍ້ມູນ ຈາກນັ້ນໃຊ້ Sharding ແບ່ງຂໍ້ມູນອອກເປັນຫຼາຍກ້ອນດ້ວຍ Consistent Hashing ເພື່ອຮອງຮັບການຂຽນພ້ອມກັນ."
+  },
+  {
+    id: 5, badge: "EP.05 • GLOBAL MEDIA", title: "Object Storage (S3) & CDN",
+    sub: "ບໍ່ເກັບຮູບໃຫຍ່ໃນ Database ແລະ ສົ່ງໄຟລ໌ຈາກ Edge ໃກ້ຜູ້ໃຊ້",
+    diagram: "cdn_object", duration: 9,
+    points: "ຍ້າຍຮູບໄປ Object Storage|CDN Edge ໃກ້ຜູ້ໃຊ້|ໂຫຼດໄວຈາກ 12s ເຫຼືອ 1s",
+    script: "ເມື່ອມີການອັບໂຫຼດຮູບພາບ ຢ່າເກັບໄຟລ໌ໃຫຍ່ໃນ Database. ໃຫ້ຍ້າຍໄປ Object Storage ແລ້ວເກັບແຄ່ລິ້ງ ພ້ອມໃຊ້ CDN ກະຈາຍຮູບໄປໄວ້ Edge Server ທົ່ວໂລກ ເຮັດໃຫ້ຜູ້ໃຊ້ຢູ່ໄກໂຫຼດໄວຂຶ້ນຫຼາຍເທົ່າ."
+  },
+  {
+    id: 6, badge: "EP.06 • ASYNC WORK", title: "Message Queues & Workers",
+    sub: "ແຍກງານໜັກໄປເຮັດເບື້ອງຫຼັງ ເພື່ອບໍ່ໃຫ້ຜູ້ໃຊ້ລໍຖ້າຈົນ Timeout",
+    diagram: "message_queue", duration: 9,
+    points: "Producer → Queue → Workers|ຕອບກັບຜູ້ໃຊ້ທັນທີ|Dead Letter Queue (DLQ)",
+    script: "ຖ້າຕ້ອງສົ່ງແຈ້ງເຕືອນ 200,000 ຄົນພ້ອມກັນ ຢ່າໃຫ້ຜູ້ໃຊ້ນັ່ງລໍຖ້າ. ໃຫ້ໂຍນຄຳສັ່ງລົງ Message Queue ແລ້ວຕອບກັບທັນທີ ຈາກນັ້ນປ່ອຍໃຫ້ Workers ຫຼາຍຕົວຄ່ອຍໆທະຍອຍເຮັດວຽກຢູ່ເບື້ອງຫຼັງ."
+  },
+  {
+    id: 7, badge: "EP.07 • NO DUPLICATES", title: "Idempotency & Unique Constraints",
+    sub: "ປ້ອງກັນການກົດຊ້ຳ ຫຼື ເນັດຫຼຸດ ເຮັດໃຫ້ບັນທຶກຊ້ຳ ຫຼື ຕັດເງິນ 2 ເທື່ອ",
+    diagram: "idempotency", duration: 9,
+    points: "PUT / Upsert ແທນ POST|Idempotency Key ກັນຊ້ຳ|ສຳຄັນທີ່ສຸດສຳລັບລະບົບຈ່າຍເງິນ",
+    script: "ເມື່ອເນັດຫຼຸດແລ້ວຜູ້ໃຊ້ກົດສົ່ງຊ້ຳ ເຮົາຕ້ອງເຮັດໃຫ້ລະບົບເປັນ Idempotent ຄືເຮັດຊ້ຳຈັກເທື່ອຜົນລັບກໍຄືເກົ່າ ດ້ວຍການໃຊ້ Unique Constraint ໃນ Database ແລະ ແນບ Idempotency Key ໄປກັບທຸກຄຳຂໍ."
+  },
+  {
+    id: 8, badge: "EP.08 • BOT DEFENSE", title: "Rate Limiting (Token Bucket)",
+    sub: "ປ້ອງກັນ Bot ຍິງຄຳຂໍ 10,000 ເທື່ອ/ວິນາທີ ຈົນຄົນໃຊ້ຈິງເຂົ້າບໍ່ໄດ້",
+    diagram: "rate_limiting", duration: 9,
+    points: "Token Bucket ຕໍ່ຜູ້ໃຊ້|ບລັອກດ້ວຍ Error 429|ວາງໜ້າ Load Balancer",
+    script: "ຖ້າມີ Bot ຍິງຄຳຂໍມາລົວໆ ໃຫ້ໃສ່ Rate Limiter ແບບ Token Bucket ໄວ້ໜ້າສຸດ. ຜູ້ໃຊ້ປົກກະຕິໃຊ້ໄດ້ສະບາຍ ແຕ່ຖ້າໃຜຍິງເກີນໂຄຕ້າຈະຖືກບລັອກທັນທີດ້ວຍລະຫັດ 429 Too Many Requests."
+  },
+  {
+    id: 9, badge: "EP.09 • RESILIENCE", title: "Timeouts, Circuit Breaker & Monitoring",
+    sub: "ກັນລະບົບລົ້ມລາມ (Cascading Failure) ແລະ ຮູ້ບັນຫາກ່ອນລູກຄ້າໂທແຈ້ງ",
+    diagram: "circuit_breaker", duration: 10,
+    points: "Timeout + Exponential Backoff|Circuit Breaker ຕັດວົງຈອນ|4 Golden Signals & P99",
+    script: "ເມື່ອບໍລິການໜຶ່ງຊ້າ ຢ່າປ່ອຍໃຫ້ມັນດຶງທັງລະບົບລົ້ມ. ໃຫ້ຕັ້ງ Timeout, Retry ແບບ Backoff + Jitter, ໃສ່ Circuit Breaker ຕັດວົງຈອນຊົ່ວຄາວ ແລະ ຕິດຕາມດ້ວຍ 4 Golden Signals ຄື Latency, Traffic, Errors, Saturation."
+  },
+  {
+    id: 10, badge: "EP.10 • SUMMARY", title: "ພາບລວມ System Design ທັງໝົດ",
+    sub: "ເລີ່ມຈາກສິ່ງທີ່ງ່າຍ ແລ້ວເພີ່ມແຕ່ລະກ່ອງເມື່ອຮູ້ວ່າມັນແກ້ບັນຫາຫຍັງ",
+    diagram: "whole_system", duration: 10,
+    points: "ທຸກກ່ອງມີເຫດຜົນຂອງມັນ|ເລີ່ມໃຫ້ງ່າຍ ຂະຫຍາຍຕາມຈິງ|Learn Grow Together • Cypertech",
+    script: "ແລະນີ້ຄືພາບລວມຂອງລະບົບທີ່ຮອງຮັບຜູ້ໃຊ້ 1 ລ້ານຄົນ. ເຖິງຈະເບິ່ງຊັບຊ້ອນ ແຕ່ທຸກກ່ອງລ້ວນເກີດຈາກການແກ້ບັນຫາຕົວຈິງ. ຕິດຕາມ Cypertech ໄວ້ຮຽນຮູ້ເລື່ອງໄອທີແບບເຂົ້າໃຈງ່າຍນຳກັນເດີ!"
+  }
+];
+
+// ==================== APP STATE ====================
+const state = {
+  scenes: JSON.parse(JSON.stringify(DEFAULT_SCENES)),
+  fbPost: DEFAULT_FB_POST,
+  currentIdx: 0,
+  theme: 'neon',
+  aspect: '16:9',
+  showOwl: true,
+  showSub: true,
+  mascotImg: null,
+  // Audio storage per sceneId: { blob, url, audioBuffer, duration, sourceLabel }
+  audioMap: {},
+  bgmBuffer: null,
+  bgmName: '',
+  volVoice: 1.0,
+  volSfx: 0.35,
+  volBgm: 0.18,
+  // Playback
+  playing: false,
+  playAllMode: false,
+  playStartTime: 0,
+  sceneElapsed: 0,
+  activeSources: [],
+  audioCtx: null,
+  analyser: null,
+  analyserData: null,
+  lipLevel: 0,
+  rafId: null,
+  // Recording
+  mediaRecorder: null,
+  recChunks: [],
+  recStream: null,
+  recMeterRaf: null,
+  // Exporting
+  exporting: false
+};
+
+// ==================== HELPERS ====================
+const $ = id => document.getElementById(id);
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+function fmtTime(sec) {
+  sec = Math.max(0, sec || 0);
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function ensureAudioCtx() {
+  if (!state.audioCtx) {
+    state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    state.analyser = state.audioCtx.createAnalyser();
+    state.analyser.fftSize = 256;
+    state.analyserData = new Uint8Array(state.analyser.frequencyBinCount);
+  }
+  if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+  return state.audioCtx;
+}
+function getAspectDims() {
+  if (state.aspect === '9:16') return { w: 720, h: 1280 };
+  if (state.aspect === '1:1') return { w: 1080, h: 1080 };
+  return { w: 1280, h: 720 };
+}
+function resizeCanvas() {
+  const { w, h } = getAspectDims();
+  const c = $('stage');
+  c.width = w; c.height = h;
+  renderFrame(state.scenes[state.currentIdx], state.sceneElapsed);
+}
+
+// ==================== SYNTHESIZED TECH SFX ====================
+function playTechSfx(type, destNode) {
+  if (state.volSfx <= 0.01) return;
+  try {
+    const ctx = ensureAudioCtx();
+    const now = ctx.currentTime;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.exponentialRampToValueAtTime(0.14 * state.volSfx, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+    const osc = ctx.createOscillator();
+    osc.type = type === 'pop' ? 'triangle' : 'sine';
+    osc.frequency.setValueAtTime(type === 'pop' ? 520 : 340, now);
+    osc.frequency.exponentialRampToValueAtTime(type === 'pop' ? 880 : 660, now + 0.18);
+    osc.connect(g);
+    g.connect(destNode || ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.3);
+  } catch (e) {}
+}
+
+// ==================== CANVAS DRAWING ENGINE ====================
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function wrapText(ctx, text, x, y, maxW, lineH, maxLines = 4) {
+  if (!text) return 0;
+  const words = text.split(/\s+/);
+  let line = '', lines = [];
+  for (let w of words) {
+    const test = line ? line + ' ' + w : w;
+    if (ctx.measureText(test).width > maxW && line) {
+      lines.push(line);
+      line = w;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  // Fallback for Lao/Thai without spaces
+  if (lines.length === 1 && ctx.measureText(lines[0]).width > maxW) {
+    lines = [];
+    let cur = '';
+    for (const ch of text) {
+      if (ctx.measureText(cur + ch).width > maxW && cur.length > 0) {
+        lines.push(cur); cur = ch;
+      } else cur += ch;
+    }
+    if (cur) lines.push(cur);
+  }
+  lines = lines.slice(0, maxLines);
+  lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineH));
+  return lines.length * lineH;
+}
+
+function drawNodeBox(ctx, x, y, w, h, label, sub, color, isLight, pulse = 0) {
+  ctx.save();
+  if (!isLight) {
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 14 + pulse * 10;
+  }
+  roundRect(ctx, x, y, w, h, 14);
+  ctx.fillStyle = isLight ? '#ffffff' : '#0f1a30';
+  ctx.fill();
+  ctx.lineWidth = 2.5 + pulse * 1.5;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = isLight ? '#0e172a' : '#f0f6ff';
+  ctx.font = `700 ${Math.max(15, Math.min(20, w * 0.13))}px "Noto Sans Lao","JetBrains Mono",sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText(label, x + w/2, y + h/2 - (sub ? 5 : -6));
+  if (sub) {
+    ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
+    ctx.font = `600 ${Math.max(11, Math.min(14, w * 0.09))}px "JetBrains Mono","Noto Sans Lao",sans-serif`;
+    ctx.fillText(sub, x + w/2, y + h/2 + 16);
+  }
+  ctx.restore();
+}
+
+function drawPacketArrow(ctx, x1, y1, x2, y2, color, t, speed = 1, label = '', dual = false) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 3;
+  ctx.setLineDash([8, 6]);
+  ctx.lineDashOffset = -t * 50 * speed;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Arrowhead
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - 12 * Math.cos(ang - 0.4), y2 - 12 * Math.sin(ang - 0.4));
+  ctx.lineTo(x2 - 12 * Math.cos(ang + 0.4), y2 - 12 * Math.sin(ang + 0.4));
+  ctx.closePath();
+  ctx.fill();
+
+  // Animated packet dot
+  const p = (t * 0.65 * speed) % 1;
+  const px = x1 + (x2 - x1) * p;
+  const py = y1 + (y2 - y1) * p;
+  ctx.shadowColor = color; ctx.shadowBlur = 12;
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
+
+  if (dual) {
+    const p2 = (1 - p);
+    const px2 = x1 + (x2 - x1) * p2;
+    const py2 = y1 + (y2 - y1) * p2;
+    ctx.fillStyle = '#00ff9d';
+    ctx.beginPath(); ctx.arc(px2, py2, 5, 0, Math.PI * 2); ctx.fill();
+  }
+  if (label) {
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = color;
+    ctx.font = '700 13px "JetBrains Mono","Noto Sans Lao",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, (x1 + x2)/2, (y1 + y2)/2 - 10);
+  }
+  ctx.restore();
+}
+
+function drawDiagram(ctx, type, box, t, isLight) {
+  const { x, y, w, h } = box;
+  const cx = x + w / 2, cy = y + h / 2;
+  const C = {
+    cyan: isLight ? '#0284c7' : '#00e5ff',
+    green: isLight ? '#059669' : '#00ff9d',
+    purple: isLight ? '#7c3aed' : '#b76cff',
+    amber: isLight ? '#d97706' : '#ffb703',
+    red: isLight ? '#dc2626' : '#ff4d6d'
+  };
+  const pulse = (Math.sin(t * 4) + 1) / 2;
+
+  if (type === 'single_server') {
+    const bw = Math.min(180, w * 0.24), bh = 86;
+    const x1 = x + w * 0.08, x2 = cx - bw/2, x3 = x + w * 0.92 - bw;
+    drawNodeBox(ctx, x1, cy - bh/2, bw, bh, '📱 Client', 'User Phone', C.cyan, isLight, pulse*0.4);
+    drawNodeBox(ctx, x2, cy - bh/2, bw, bh, '🖥️ Server', 'API / Logic', C.green, isLight, pulse);
+    drawNodeBox(ctx, x3, cy - bh/2, bw, bh, '🗄️ Database', 'Votes Table', C.purple, isLight, pulse*0.5);
+    drawPacketArrow(ctx, x1 + bw, cy, x2, cy, C.cyan, t, 1, 'HTTP POST', true);
+    drawPacketArrow(ctx, x2 + bw, cy, x3, cy, C.green, t, 1.2, 'SQL INSERT', true);
+  }
+  else if (type === 'load_balancer') {
+    const bw = Math.min(155, w * 0.2), bh = 66;
+    const x1 = x + w * 0.03, x2 = x + w * 0.27, x3 = x + w * 0.56, x4 = x + w * 0.80;
+    drawNodeBox(ctx, x1, cy - 38, bw*0.85, 76, '👥 10k Users', 'Noon Rush', C.cyan, isLight);
+    drawNodeBox(ctx, x2, cy - 42, bw, 84, '⚖️ Load Balancer', 'Round Robin', C.amber, isLight, pulse);
+    const ys = [cy - 105, cy - 33, cy + 39];
+    ys.forEach((sy, i) => {
+      const dead = i === 1 && Math.floor(t / 3) % 2 === 1;
+      drawNodeBox(ctx, x3, sy, bw, 58, `🖥️ Server ${i+1}`, dead ? 'FAIL ❌' : 'Stateless ✅', dead ? C.red : C.green, isLight, dead ? 0 : pulse*0.5);
+      drawPacketArrow(ctx, x2 + bw, cy, x3, sy + 29, dead ? C.red : C.cyan, t + i*0.4, dead ? 0.2 : 1.1);
+      drawPacketArrow(ctx, x3 + bw, sy + 29, x4, cy, C.purple, t + i*0.3, 0.9);
+    });
+    drawPacketArrow(ctx, x1 + bw*0.85, cy, x2, cy, C.cyan, t, 1.4, 'Traffic');
+    drawNodeBox(ctx, x4, cy - 44, bw*0.95, 88, '🔑 Shared Store', 'Sessions + DB', C.purple, isLight);
+  }
+  else if (type === 'cache_index') {
+    const bw = Math.min(175, w * 0.23), bh = 78;
+    const x1 = x + w * 0.06, x2 = cx - bw/2, x3 = x + w * 0.94 - bw;
+    drawNodeBox(ctx, x1, cy - bh/2, bw, bh, '🖥️ App Server', '5,000 req/s', C.cyan, isLight);
+    drawNodeBox(ctx, x2, cy - 110, bw, bh, '⚡ Redis Cache', 'RAM (<1ms) HIT!', C.green, isLight, pulse);
+    drawNodeBox(ctx, x3, cy + 25, bw, bh, '🗄️ DB + Index', 'B-Tree (4ms)', C.purple, isLight);
+    drawPacketArrow(ctx, x1 + bw, cy - 15, x2, cy - 70, C.green, t, 1.5, '1. Check Cache', true);
+    drawPacketArrow(ctx, x1 + bw, cy + 20, x3, cy + 62, C.amber, t, 0.6, '2. Cache Miss');
+    drawPacketArrow(ctx, x3, cy + 25, x2 + bw/2, cy - 32, C.purple, t, 0.7, '3. Save + TTL');
+  }
+  else if (type === 'replicas_sharding') {
+    const bw = Math.min(155, w * 0.21);
+    const x1 = x + w * 0.04, x2 = x + w * 0.32, x3 = x + w * 0.66;
+    drawNodeBox(ctx, x1, cy - 42, bw, 84, '🔀 Shard Router', 'Hash(GroupID)', C.cyan, isLight, pulse);
+    const shards = [
+      { y: cy - 110, name: 'Shard 0 (Primary)', sub: 'Groups 0,4,8...' },
+      { y: cy - 32,  name: 'Shard 1 (Primary)', sub: 'Groups 1,5,9...' },
+      { y: cy + 46,  name: 'Shard 2 (Primary)', sub: 'Groups 2,6,42...' }
+    ];
+    shards.forEach((s, i) => {
+      drawNodeBox(ctx, x2, s.y, bw*1.15, 62, s.name, s.sub, C.green, isLight, i===2 ? pulse : 0.2);
+      drawNodeBox(ctx, x3, s.y, bw*1.15, 62, `📖 Read Replica ${i}`, 'Sync Copy', C.purple, isLight);
+      drawPacketArrow(ctx, x1 + bw, cy, x2, s.y + 31, C.cyan, t + i*0.3, 1.1);
+      drawPacketArrow(ctx, x2 + bw*1.15, s.y + 31, x3, s.y + 31, C.amber, t + i*0.2, 0.8, 'Replicate');
+    });
+  }
+  else if (type === 'cdn_object') {
+    const bw = Math.min(175, w * 0.24), bh = 80;
+    const x1 = x + w * 0.06, x2 = cx - bw/2, x3 = x + w * 0.94 - bw;
+    drawNodeBox(ctx, x1, cy - bh/2, bw, bh, '🌏 User (Vientiane)', 'Fast 1s Load', C.cyan, isLight);
+    drawNodeBox(ctx, x2, cy - bh/2, bw, bh, '🌐 CDN Edge', 'Nearby Cache', C.green, isLight, pulse);
+    drawNodeBox(ctx, x3, cy - bh/2, bw, bh, '🪣 Object Storage', 'Amazon S3 (Origin)', C.purple, isLight);
+    drawPacketArrow(ctx, x1 + bw, cy, x2, cy, C.green, t, 1.6, 'Edge HIT (20ms)', true);
+    drawPacketArrow(ctx, x2 + bw, cy, x3, cy, C.amber, t, 0.45, '1st Miss Only');
+  }
+  else if (type === 'message_queue') {
+    const bw = Math.min(165, w * 0.22);
+    const x1 = x + w * 0.04, x2 = cx - bw/2, x3 = x + w * 0.96 - bw;
+    drawNodeBox(ctx, x1, cy - 42, bw, 84, '🖥️ Producer', '200 OK ทันที!', C.cyan, isLight);
+    drawNodeBox(ctx, x2, cy - 42, bw, 84, '📬 Message Queue', '[Job1][Job2][Job3]', C.amber, isLight, pulse);
+    drawNodeBox(ctx, x3, cy - 102, bw, 58, '⚙️ Worker 1', 'Send Push', C.green, isLight);
+    drawNodeBox(ctx, x3, cy - 29, bw, 58, '⚙️ Worker 2', 'Send Push', C.green, isLight);
+    drawNodeBox(ctx, x3, cy + 44, bw, 58, '☠️ Dead Letter Q', 'Failed Jobs', C.red, isLight);
+    drawPacketArrow(ctx, x1 + bw, cy, x2, cy, C.cyan, t, 1.3, 'Enqueue');
+    drawPacketArrow(ctx, x2 + bw, cy - 15, x3, cy - 73, C.green, t, 1.2);
+    drawPacketArrow(ctx, x2 + bw, cy, x3, cy, C.green, t + 0.5, 1.2);
+    drawPacketArrow(ctx, x2 + bw, cy + 25, x3, cy + 73, C.red, t, 0.4);
+  }
+  else if (type === 'idempotency') {
+    const bw = Math.min(180, w * 0.24), bh = 84;
+    const x1 = x + w * 0.05, x2 = cx - bw/2, x3 = x + w * 0.95 - bw;
+    drawNodeBox(ctx, x1, cy - bh/2, bw, bh, '📱 Retry x4', 'Key: #abc-99', C.amber, isLight, pulse);
+    drawNodeBox(ctx, x2, cy - bh/2, bw, bh, '🛡️ Idempotency', 'Check Key Store', C.cyan, isLight, pulse);
+    drawNodeBox(ctx, x3, cy - bh/2, bw, bh, '🗄️ DB Upsert', 'Counted ONCE ✅', C.green, isLight);
+    drawPacketArrow(ctx, x1 + bw, cy - 12, x2, cy - 12, C.amber, t, 1.5, 'Same Key x4');
+    drawPacketArrow(ctx, x2, cy + 16, x1 + bw, cy + 16, C.green, t, 1.0, 'Return 1st Answer');
+    drawPacketArrow(ctx, x2 + bw, cy, x3, cy, C.green, t, 0.5, 'Write 1x Only');
+  }
+  else if (type === 'rate_limiting') {
+    const bw = Math.min(170, w * 0.23);
+    const x1 = x + w * 0.04, x2 = cx - bw/2, x3 = x + w * 0.96 - bw;
+    drawNodeBox(ctx, x1, cy - 95, bw, 66, '🤖 Bot Flood', '10,000 req/s', C.red, isLight, pulse);
+    drawNodeBox(ctx, x1, cy + 25, bw, 66, '🙂 Real User', '1 req/s', C.green, isLight);
+    drawNodeBox(ctx, x2, cy - 45, bw, 90, '🪣 Token Bucket', 'Cap: 10 | +1/s', C.amber, isLight, pulse);
+    drawNodeBox(ctx, x3, cy - 95, bw, 66, '⛔ 429 Blocked', 'Too Many Reqs', C.red, isLight);
+    drawNodeBox(ctx, x3, cy + 25, bw, 66, '🖥️ App Servers', 'Safe & Fast ✅', C.cyan, isLight);
+    drawPacketArrow(ctx, x1 + bw, cy - 62, x2, cy - 15, C.red, t, 2.2);
+    drawPacketArrow(ctx, x1 + bw, cy + 58, x2, cy + 15, C.green, t, 0.8);
+    drawPacketArrow(ctx, x2 + bw, cy - 15, x3, cy - 62, C.red, t, 1.8, 'Drop');
+    drawPacketArrow(ctx, x2 + bw, cy + 15, x3, cy + 58, C.cyan, t, 0.9, 'Allow');
+  }
+  else if (type === 'circuit_breaker') {
+    const isOpen = Math.floor(t / 3.5) % 2 === 1;
+    const bw = Math.min(175, w * 0.24), bh = 84;
+    const x1 = x + w * 0.05, x2 = cx - bw/2, x3 = x + w * 0.95 - bw;
+    drawNodeBox(ctx, x1, cy - bh/2, bw, bh, '🖥️ Core App', 'Timeout: 1s', C.cyan, isLight);
+    drawNodeBox(ctx, x2, cy - bh/2, bw, bh, '⚡ Circuit Breaker', isOpen ? 'OPEN (Fast Fail)' : 'CLOSED (OK)', isOpen ? C.red : C.green, isLight, pulse);
+    drawNodeBox(ctx, x3, cy - bh/2, bw, bh, '🍜 Menu Service', isOpen ? 'Slow 30s ❌' : 'Healthy ✅', isOpen ? C.red : C.purple, isLight);
+    drawPacketArrow(ctx, x1 + bw, cy, x2, cy, C.cyan, t, 1.2, 'Call');
+    if (!isOpen) drawPacketArrow(ctx, x2 + bw, cy, x3, cy, C.green, t, 1.1, 'Pass');
+    else {
+      ctx.fillStyle = C.amber;
+      ctx.font = '700 14px "Noto Sans Lao",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('ตัดวงจร! แสดงหน้าหลักต่อได้ (Graceful Degradation)', cx, cy + 78);
+    }
+  }
+  else {
+    // whole_system
+    const bw = Math.min(142, w * 0.18), bh = 54;
+    const nodes = [
+      { id: 'u',  x: x+w*0.02, y: cy-27, l: '👥 1M Users', s: 'Web/Mobile', c: C.cyan },
+      { id: 'cdn',x: x+w*0.23, y: cy-115,l: '🌐 CDN + S3', s: 'Photos', c: C.green },
+      { id: 'rl', x: x+w*0.23, y: cy-27, l: '🛡️ Rate + LB', s: 'Protect', c: C.amber },
+      { id: 'srv',x: x+w*0.46, y: cy-27, l: '🖥️ Stateless', s: 'Auto Scale', c: C.cyan },
+      { id: 'c',  x: x+w*0.46, y: cy-115,l: '⚡ Redis Cache', s: 'Fast Read', c: C.green },
+      { id: 'q',  x: x+w*0.46, y: cy+65, l: '📬 Queue', s: 'Workers', c: C.amber },
+      { id: 'db', x: x+w*0.74, y: cy-27, l: '🗄️ Shards+Rep', s: 'Scale Data', c: C.purple },
+      { id: 'mon',x: x+w*0.74, y: cy+65, l: '📊 Monitor', s: '4 Signals', c: C.red }
+    ];
+    const map = Object.fromEntries(nodes.map(n => [n.id, n]));
+    const links = [
+      ['u','cdn',C.green], ['u','rl',C.cyan], ['rl','srv',C.amber],
+      ['srv','c',C.green], ['srv','db',C.purple], ['srv','q',C.amber], ['db','mon',C.red]
+    ];
+    links.forEach(([a,b,col], i) => {
+      const A = map[a], B = map[b];
+      drawPacketArrow(ctx, A.x + bw/2, A.y + bh/2, B.x + bw/2, B.y + bh/2, col, t + i*0.2, 1.0);
+    });
+    nodes.forEach((n, i) => drawNodeBox(ctx, n.x, n.y, bw, bh, n.l, n.s, n.c, isLight, (i%3===0)?pulse*0.6:0));
+  }
+}
+
+// ==================== CYPERTECH OWL MASCOT (WITH LIP-SYNC) ====================
+function drawCypertechOwl(ctx, x, y, scale, t, lipOpen) {
+  ctx.save();
+  ctx.translate(x, y + Math.sin(t * 2.8) * 5);
+  ctx.scale(scale, scale);
+
+  if (state.mascotImg) {
+    const s = 140;
+    const bounce = 1 + lipOpen * 0.06;
+    ctx.scale(bounce, bounce);
+    ctx.drawImage(state.mascotImg, -s/2, -s/2, s, s);
+    if (lipOpen > 0.08) {
+      ctx.strokeStyle = '#00e5ff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.52 + lipOpen * 12, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+    return;
+  }
+
+  // Glow ring
+  ctx.shadowColor = '#00e5ff';
+  ctx.shadowBlur = 18;
+  // Body
+  ctx.fillStyle = '#1b85f3';
+  ctx.beginPath(); ctx.ellipse(0, 12, 46, 52, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Belly
+  ctx.fillStyle = '#dbeafe';
+  ctx.beginPath(); ctx.ellipse(0, 26, 28, 32, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Ear tufts
+  ctx.fillStyle = '#0d6efd';
+  ctx.beginPath(); ctx.moveTo(-36, -24); ctx.lineTo(-48, -50); ctx.lineTo(-14, -36); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(36, -24); ctx.lineTo(48, -50); ctx.lineTo(14, -36); ctx.closePath(); ctx.fill();
+
+  // Wings (wave slightly when speaking)
+  const wingAng = 0.15 + lipOpen * 0.35 + Math.sin(t * 3) * 0.05;
+  ctx.save(); ctx.translate(-42, 8); ctx.rotate(wingAng);
+  ctx.fillStyle = '#0f62d6';
+  ctx.beginPath(); ctx.ellipse(0, 10, 14, 28, 0.3, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  ctx.save(); ctx.translate(42, 8); ctx.rotate(-wingAng);
+  ctx.fillStyle = '#0f62d6';
+  ctx.beginPath(); ctx.ellipse(0, 10, 14, 28, -0.3, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Eyes + Glasses
+  const blink = (t % 4.2) > 4.05 ? 0.12 : 1;
+  [-18, 18].forEach(ex => {
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(ex, -10, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0b132b';
+    ctx.beginPath(); ctx.ellipse(ex, -10, 7, 7 * blink, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#00e5ff';
+    ctx.beginPath(); ctx.arc(ex - 2, -13, 2.5, 0, Math.PI * 2); ctx.fill();
+    // Glasses frame
+    ctx.strokeStyle = '#0a0f1d';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(ex, -10, 17, 0, Math.PI * 2); ctx.stroke();
+  });
+  ctx.strokeStyle = '#0a0f1d'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(-2, -10); ctx.lineTo(2, -10); ctx.stroke();
+
+  // Beak (Lip-sync!)
+  const openPx = Math.min(14, lipOpen * 26);
+  ctx.fillStyle = '#ffb703';
+  ctx.beginPath(); ctx.moveTo(-8, 4); ctx.lineTo(8, 4); ctx.lineTo(0, 12); ctx.closePath(); ctx.fill();
+  if (openPx > 1.5) {
+    ctx.fillStyle = '#991b1b';
+    ctx.beginPath(); ctx.ellipse(0, 11 + openPx*0.35, 6, openPx*0.55, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath(); ctx.moveTo(-6, 12 + openPx*0.6); ctx.lineTo(6, 12 + openPx*0.6); ctx.lineTo(0, 18 + openPx*0.6); ctx.closePath(); ctx.fill();
+  }
+
+  // Mini laptop badge
+  roundRect(ctx, -26, 36, 52, 26, 5);
+  ctx.fillStyle = '#0f172a'; ctx.fill();
+  ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#00ff9d';
+  ctx.font = '700 10px "JetBrains Mono",monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('</>', 0, 53);
+
+  ctx.restore();
+}
+
+// ==================== MAIN RENDER FRAME ====================
+function renderFrame(scene, elapsed) {
+  if (!scene) return;
+  const c = $('stage');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const isLight = state.theme === 'whiteboard';
+  const isVert = state.aspect === '9:16';
+  const t = elapsed || 0;
+
+  // 1. Background
+  if (isLight) {
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(15,23,42,0.06)';
+  } else {
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, '#050914');
+    grad.addColorStop(0.5, '#0b1429');
+    grad.addColorStop(1, '#091022');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(0,229,255,0.06)';
+  }
+  // Subtle grid
+  ctx.lineWidth = 1;
+  const step = 44;
+  for (let gx = 0; gx < W; gx += step) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+  for (let gy = 0; gy < H; gy += step) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+  // 2. Top Header Bar (Brand + Badge)
+  const pad = isVert ? 36 : 44;
+  ctx.save();
+  roundRect(ctx, pad, 28, 220, 34, 17);
+  ctx.fillStyle = isLight ? 'rgba(2,132,199,0.12)' : 'rgba(0,229,255,0.14)';
+  ctx.fill();
+  ctx.strokeStyle = isLight ? '#0284c7' : '#00e5ff';
+  ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = isLight ? '#0369a1' : '#00e5ff';
+  ctx.font = '700 15px "JetBrains Mono","Noto Sans Lao",sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(scene.badge || `SCENE ${scene.id}`, pad + 110, 50);
+
+  // Brand watermark top-right
+  ctx.textAlign = 'right';
+  ctx.fillStyle = isLight ? '#0f172a' : '#00ff9d';
+  ctx.font = '800 20px "JetBrains Mono",sans-serif';
+  ctx.fillText('Cypertech', W - pad, 48);
+  ctx.fillStyle = isLight ? '#64748b' : '#8ea3c9';
+  ctx.font = '600 12px "JetBrains Mono",sans-serif';
+  ctx.fillText('Learn Grow Together', W - pad, 66);
+  ctx.restore();
+
+  // 3. Title & Subtitle
+  ctx.textAlign = 'left';
+  ctx.fillStyle = isLight ? '#0f172a' : '#ffffff';
+  ctx.font = `800 ${isVert ? 34 : 38}px "Noto Sans Lao","Noto Sans Thai",sans-serif`;
+  ctx.fillText(scene.title || '', pad, 114);
+  ctx.fillStyle = isLight ? '#475569' : '#94b2d8';
+  ctx.font = `600 ${isVert ? 19 : 21}px "Noto Sans Lao","Noto Sans Thai",sans-serif`;
+  ctx.fillText(scene.sub || '', pad, 148);
+
+  // 4. Diagram Area
+  const diagBox = isVert
+    ? { x: pad, y: 200, w: W - pad*2, h: 460 }
+    : { x: pad, y: 175, w: W - pad*2, h: H - 365 };
+  ctx.save();
+  roundRect(ctx, diagBox.x, diagBox.y, diagBox.w, diagBox.h, 18);
+  ctx.fillStyle = isLight ? 'rgba(255,255,255,0.85)' : 'rgba(10,18,36,0.72)';
+  ctx.fill();
+  ctx.strokeStyle = isLight ? '#cbd5e1' : 'rgba(0,229,255,0.22)';
+  ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+
+  drawDiagram(ctx, scene.diagram, diagBox, t, isLight);
+
+  // 5. Bullet Pills
+  const pts = (scene.points || '').split('|').map(s => s.trim()).filter(Boolean);
+  const pillsY = diagBox.y + diagBox.h + 22;
+  if (pts.length) {
+    const gap = 12;
+    const pw = (W - pad*2 - gap*(pts.length - 1)) / pts.length;
+    pts.forEach((pt, idx) => {
+      const px = pad + idx * (pw + gap);
+      roundRect(ctx, px, pillsY, pw, 42, 10);
+      ctx.fillStyle = isLight ? '#e0f2fe' : 'rgba(0,255,157,0.1)';
+      ctx.fill();
+      ctx.strokeStyle = isLight ? '#0284c7' : 'rgba(0,255,157,0.4)';
+      ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = isLight ? '#0f172a' : '#e6eefc';
+      ctx.font = `700 ${isVert ? 14 : 16}px "Noto Sans Lao",sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('✦ ' + pt, px + pw/2, pillsY + 26);
+    });
+  }
+
+  // 6. Subtitle Bar
+  if (state.showSub && scene.script) {
+    const subH = isVert ? 170 : 94;
+    const subY = H - subH - 24;
+    const subW = state.showOwl ? W - pad*2 - 155 : W - pad*2;
+    roundRect(ctx, pad, subY, subW, subH, 14);
+    ctx.fillStyle = isLight ? 'rgba(15,23,42,0.92)' : 'rgba(4,8,18,0.88)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,229,255,0.45)';
+    ctx.lineWidth = 1.5; ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'left';
+    ctx.font = `600 ${isVert ? 22 : 20}px "Noto Sans Lao","Noto Sans Thai",sans-serif`;
+    wrapText(ctx, scene.script, pad + 20, subY + 34, subW - 40, isVert ? 32 : 28, isVert ? 5 : 3);
+  }
+
+  // 7. Owl Mascot (Lip-Syncing!)
+  if (state.showOwl) {
+    const owlX = W - pad - 68;
+    const owlY = H - 86;
+    const lip = state.playing ? Math.max(state.lipLevel, (Math.sin(t * 14) + 1) * 0.14) : 0;
+    drawCypertechOwl(ctx, owlX, owlY, isVert ? 0.95 : 1.0, t, lip);
+  }
+
+  // 8. Progress bar at very bottom
+  const pct = Math.min(1, (elapsed || 0) / Math.max(1, scene.duration || 5));
+  ctx.fillStyle = isLight ? '#0284c7' : '#00ff9d';
+  ctx.fillRect(0, H - 5, W * pct, 5);
+}
+
+// ==================== UI RENDERING ====================
+function renderStoryboard() {
+  const sb = $('storyboard');
+  sb.innerHTML = '';
+  let total = 0;
+  state.scenes.forEach((sc, idx) => {
+    total += Number(sc.duration || 8);
+    const hasAudio = !!state.audioMap[sc.id];
+    const div = document.createElement('div');
+    div.className = 'scene-card' + (idx === state.currentIdx ? ' active' : '');
+    div.innerHTML = `
+      <div class="scene-badge">
+        <span>#${idx + 1} ${sc.badge || ''}</span>
+        <span class="audio-pill ${hasAudio ? 'ok' : 'none'}">${hasAudio ? '🔊 ມີສຽງ' : '🔇 ບໍ່ມີສຽງ'}</span>
+      </div>
+      <div class="scene-title">${sc.title}</div>
+      <div class="scene-meta">
+        <span>${sc.diagram}</span>
+        <span>${Number(sc.duration).toFixed(1)}s</span>
+      </div>
+    `;
+    div.onclick = () => selectScene(idx);
+    sb.appendChild(div);
+  });
+  $('lblTotalDur').textContent = `ລວມເວລາ: ${fmtTime(total)} (${state.scenes.length} ສາກ)`;
+  renderVoiceTabLists();
+}
+
+function selectScene(idx) {
+  stopPlayback();
+  state.currentIdx = Math.max(0, Math.min(idx, state.scenes.length - 1));
+  state.sceneElapsed = 0;
+  const sc = state.scenes[state.currentIdx];
+  $('inspNum').textContent = state.currentIdx + 1;
+  $('inpBadge').value = sc.badge || '';
+  $('inpTitle').value = sc.title || '';
+  $('inpSub').value = sc.sub || '';
+  $('inpDiagram').value = sc.diagram || 'single_server';
+  $('inpDur').value = sc.duration || 8;
+  $('inpScript').value = sc.script || '';
+  $('inpPoints').value = sc.points || '';
+
+  const aud = state.audioMap[sc.id];
+  const pill = $('inspAudioPill');
+  const player = $('inspAudioPlayer');
+  if (aud) {
+    pill.textContent = `🔊 ${aud.sourceLabel} (${aud.duration.toFixed(1)}s)`;
+    pill.className = 'audio-pill ok';
+    player.src = aud.url;
+    player.style.display = 'block';
+  } else {
+    pill.textContent = 'ຍັງບໍ່ມີສຽງພາກ';
+    pill.className = 'audio-pill none';
+    player.style.display = 'none';
+    player.removeAttribute('src');
+  }
+  renderStoryboard();
+  renderFrame(sc, 0);
+  updateTeleprompter();
+}
+
+function renderVoiceTabLists() {
+  const list = $('voiceList');
+  list.innerHTML = '';
+  const sel = $('recSceneSelect');
+  const prevSel = sel.value;
+  sel.innerHTML = '';
+
+  state.scenes.forEach((sc, idx) => {
+    const aud = state.audioMap[sc.id];
+    const row = document.createElement('div');
+    row.className = 'voice-row';
+    row.innerHTML = `
+      <div style="flex:1;min-width:140px;">
+        <div style="font-size:12.5px;font-weight:700;">ສາກ #${idx+1}: ${sc.title}</div>
+        <div class="hint">${aud ? `✅ ${aud.sourceLabel} (${aud.duration.toFixed(1)}s)` : '⚠️ ຍັງບໍ່ມີສຽງ'}</div>
+      </div>
+      <div style="display:flex;gap:5px;">
+        <button class="btn" data-up="${sc.id}">📂 ໃສ່ໄຟລ໌</button>
+        ${aud ? `<button class="btn" data-play="${sc.id}">▶</button>` : ''}
+      </div>
+    `;
+    row.querySelector('[data-up]').onclick = () => {
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = 'audio/*';
+      inp.onchange = e => { if (e.target.files[0]) attachAudioBlob(sc.id, e.target.files[0], 'Uploaded'); };
+      inp.click();
+    };
+    const pBtn = row.querySelector('[data-play]');
+    if (pBtn) pBtn.onclick = () => { new Audio(aud.url).play(); };
+    list.appendChild(row);
+
+    const opt = document.createElement('option');
+    opt.value = idx;
+    opt.textContent = `ສາກ #${idx+1}: ${sc.title} ${aud ? '✅' : ''}`;
+    sel.appendChild(opt);
+  });
+  sel.value = prevSel !== '' && Number(prevSel) < state.scenes.length ? prevSel : state.currentIdx;
+  updateTeleprompter();
+}
+
+function updateTeleprompter() {
+  const idx = Number($('recSceneSelect').value || 0);
+  const sc = state.scenes[idx];
+  if (sc) $('teleprompterBox').textContent = sc.script || '(ບໍ່ມີບົດພາກ)';
+}
+
+// ==================== ATTACH AUDIO & AUTO-SYNC DURATION ====================
+async function attachAudioBlob(sceneId, blob, sourceLabel) {
+  const ctx = ensureAudioCtx();
+  const arr = await blob.arrayBuffer();
+  const audioBuffer = await ctx.decodeAudioData(arr.slice(0));
+  const url = URL.createObjectURL(blob);
+  state.audioMap[sceneId] = {
+    blob, url, audioBuffer, duration: audioBuffer.duration, sourceLabel
+  };
+  const sc = state.scenes.find(s => s.id === sceneId);
+  if (sc) {
+    sc.duration = Math.max(2, Number((audioBuffer.duration + 0.5).toFixed(1)));
+  }
+  selectScene(state.currentIdx);
+  showToast(`✅ ບັນທຶກສຽງ (${sourceLabel}) ແລ້ວ! ຊິງຄ໌ເວລາ ${(audioBuffer.duration + 0.5).toFixed(1)}s`);
+}
+
+// ==================== PLAYBACK & LIP-SYNC ENGINE ====================
+function stopPlayback() {
+  state.playing = false;
+  state.playAllMode = false;
+  cancelAnimationFrame(state.rafId);
+  state.activeSources.forEach(s => { try { s.stop(); } catch(e) {} });
+  state.activeSources = [];
+  state.lipLevel = 0;
+}
+
+function playSceneAudio(scene, destNode) {
+  const ctx = ensureAudioCtx();
+  playTechSfx('pop', destNode);
+  const aud = state.audioMap[scene.id];
+  if (aud && aud.audioBuffer) {
+    const src = ctx.createBufferSource();
+    src.buffer = aud.audioBuffer;
+    const gain = ctx.createGain();
+    gain.gain.value = state.volVoice;
+    src.connect(gain);
+    gain.connect(state.analyser);
+    gain.connect(destNode || ctx.destination);
+    src.start(0);
+    state.activeSources.push(src);
+  }
+}
+
+function startBgm(destNode) {
+  if (!state.bgmBuffer || state.volBgm <= 0.005) return;
+  const ctx = ensureAudioCtx();
+  const src = ctx.createBufferSource();
+  src.buffer = state.bgmBuffer;
+  src.loop = true;
+  const gain = ctx.createGain();
+  gain.gain.value = state.volBgm;
+  src.connect(gain);
+  gain.connect(destNode || ctx.destination);
+  src.start(0);
+  state.activeSources.push(src);
+}
+
+function updateLipLevel() {
+  if (!state.analyser || !state.analyserData) return 0;
+  state.analyser.getByteTimeDomainData(state.analyserData);
+  let sum = 0;
+  for (let i = 0; i < state.analyserData.length; i++) {
+    const v = (state.analyserData[i] - 128) / 128;
+    sum += v * v;
+  }
+  const rms = Math.sqrt(sum / state.analyserData.length);
+  return Math.min(1, rms * 4.5);
+}
+
+function startPlayback(playAll = false) {
+  stopPlayback();
+  ensureAudioCtx();
+  state.playing = true;
+  state.playAllMode = playAll;
+  if (playAll) state.currentIdx = 0;
+  state.sceneElapsed = 0;
+  state.playStartTime = performance.now();
+
+  startBgm(state.audioCtx.destination);
+  playSceneAudio(state.scenes[state.currentIdx], state.audioCtx.destination);
+  renderStoryboard();
+
+  function tick(now) {
+    if (!state.playing) return;
+    const sc = state.scenes[state.currentIdx];
+    const elapsed = (now - state.playStartTime) / 1000;
+    state.sceneElapsed = elapsed;
+    state.lipLevel = updateLipLevel();
+
+    renderFrame(sc, elapsed);
+    const dur = Number(sc.duration || 8);
+    $('lblTime').textContent = `${fmtTime(elapsed)} / ${fmtTime(dur)}`;
+    $('progressFill').style.width = `${Math.min(100, (elapsed / dur) * 100)}%`;
+
+    if (elapsed >= dur) {
+      if (state.playAllMode && state.currentIdx < state.scenes.length - 1) {
+        state.currentIdx++;
+        state.playStartTime = performance.now();
+        state.sceneElapsed = 0;
+        playSceneAudio(state.scenes[state.currentIdx], state.audioCtx.destination);
+        selectSceneVisualOnly(state.currentIdx);
+      } else {
+        stopPlayback();
+        return;
+      }
+    }
+    state.rafId = requestAnimationFrame(tick);
+  }
+  state.rafId = requestAnimationFrame(tick);
+}
+
+function selectSceneVisualOnly(idx) {
+  const sc = state.scenes[idx];
+  $('inspNum').textContent = idx + 1;
+  $('inpTitle').value = sc.title || '';
+  renderStoryboard();
+}
+
+// ==================== VIDEO EXPORT (.WEBM WITH MIXED AUDIO) ====================
+async function exportVideoWebm() {
+  if (state.exporting) return;
+  stopPlayback();
+  state.exporting = true;
+  const btn = $('btnExportVideo');
+  btn.disabled = true;
+  const st = $('exportStatus');
+  st.style.display = 'block';
+  st.textContent = '🎬 ກຳລັງເຣນເດີ້ວິດີໂອ + ປະສົມສຽງພາກ/SFX/BGM... ກະລຸນາຢ່າປິດແທັບນີ້';
+
+  try {
+    const ctx = ensureAudioCtx();
+    const mixedDest = ctx.createMediaStreamDestination();
+    const canvasStream = $('stage').captureStream(30);
+    const combinedStream = new MediaStream([
+      ...canvasStream.getVideoTracks(),
+      ...mixedDest.stream.getAudioTracks()
+    ]);
+
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+      ? 'video/webm;codecs=vp9,opus'
+      : 'video/webm';
+    const recorder = new MediaRecorder(combinedStream, { mimeType: mime, videoBitsPerSecond: 4500000 });
+    const chunks = [];
+    recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+
+    const donePromise = new Promise(resolve => {
+      recorder.onstop = () => resolve(new Blob(chunks, { type: 'video/webm' }));
+    });
+
+    recorder.start();
+    state.playing = true;
+    startBgm(mixedDest);
+
+    for (let i = 0; i < state.scenes.length; i++) {
+      state.currentIdx = i;
+      const sc = state.scenes[i];
+      const dur = Number(sc.duration || 8);
+      st.textContent = `🎬 ກຳລັງເຣນເດີ້ສາກ ${i + 1} / ${state.scenes.length}: ${sc.title}...`;
+      playSceneAudio(sc, mixedDest);
+
+      const t0 = performance.now();
+      await new Promise(resolve => {
+        function step(now) {
+          const el = (now - t0) / 1000;
+          state.lipLevel = updateLipLevel();
+          renderFrame(sc, el);
+          if (el >= dur) resolve();
+          else requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    stopPlayback();
+    recorder.stop();
+    const blob = await donePromise;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `cypertech_system_design_${state.aspect.replace(':','x')}.webm`;
+    a.click();
+    st.textContent = '✅ ສົ່ງອອກວິດີໂອ (.webm) ສຳເລັດແລ້ວ!';
+    showToast('✅ ດາວໂຫຼດວິດີໂອ .webm ສຳເລັດ!');
+  } catch (err) {
+    st.textContent = '❌ ເກີດຂໍ້ຜິດພາດ: ' + err.message;
+  } finally {
+    state.exporting = false;
+    btn.disabled = false;
+  }
+}
+
+// ==================== ELEVENLABS API ====================
+async function fetchElevenVoices() {
+  const key = $('elApiKey').value.trim();
+  if (!key) return showToast('⚠️ ກະລຸນາໃສ່ ElevenLabs API Key ກ່ອນ');
+  const st = $('elStatus'); st.style.display = 'block'; st.textContent = '🔄 ກຳລັງດຶງລາຍຊື່ສຽງ...';
+  try {
+    const res = await fetch('https://api.elevenlabs.io/v1/voices', { headers: { 'xi-api-key': key } });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const sel = $('elVoiceSelect');
+    sel.innerHTML = '';
+    (data.voices || []).forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.voice_id;
+      opt.textContent = `${v.name} (${v.category || 'voice'})`;
+      sel.appendChild(opt);
+    });
+    st.textContent = `✅ ພົບ ${(data.voices || []).length} ສຽງ!`;
+  } catch (e) {
+    st.textContent = '❌ ດຶງສຽງບໍ່ສຳເລັດ: ' + e.message;
+  }
+}
+
+async function generateElevenScene(scene) {
+  const key = $('elApiKey').value.trim();
+  if (!key) throw new Error('ກະລຸນາໃສ່ ElevenLabs API Key ໃນແທັບ 2 ກ່ອນ');
+  const voiceId = $('elCustomVoiceId').value.trim() || $('elVoiceSelect').value;
+  const modelId = $('elModel').value;
+  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
+    method: 'POST',
+    headers: { 'xi-api-key': key, 'Content-Type': 'application/json', 'Accept': 'audio/mpeg' },
+    body: JSON.stringify({
+      text: scene.script,
+      model_id: modelId,
+      voice_settings: { stability: 0.5, similarity_boost: 0.75 }
+    })
+  });
+  if (!res.ok) throw new Error(`ElevenLabs Error (${res.status})`);
+  const blob = await res.blob();
+  await attachAudioBlob(scene.id, blob, 'ElevenLabs');
+}
+
+// ==================== GEMINI AI PLANNER ====================
+async function generateWithGemini() {
+  const key = $('geminiApiKey').value.trim();
+  const topic = $('aiTopic').value.trim();
+  const lang = $('aiLang').value;
+  const count = Number($('aiSceneCount').value || 6);
+  const st = $('aiStatus');
+  if (!key) return showToast('⚠️ ກະລຸນາໃສ່ Gemini API Key ກ່ອນ');
+  st.style.display = 'block';
+  st.textContent = '✨ ກຳລັງໃຫ້ Gemini AI ວາງແຜນບົດສອນ ແລະ ຂຽນໂພສ Facebook...';
+
+  const prompt = `You are a tech educator for Cypertech ("Learn Grow Together").
+Create an educational video storyboard & Facebook post in ${lang} about: "${topic}".
+Return ONLY valid JSON with this exact schema:
+{
+  "fbPost": "Complete engaging Facebook post with bullet points and hashtags in ${lang}",
+  "scenes": [
+    {
+      "id": 1,
+      "badge": "EP.01 • SHORT TAG",
+      "title": "Short punchy slide title",
+      "sub": "1-line subtitle",
+      "diagram": "one of: single_server, load_balancer, cache_index, replicas_sharding, cdn_object, message_queue, idempotency, rate_limiting, circuit_breaker, whole_system",
+      "duration": 9,
+      "points": "Point 1|Point 2|Point 3",
+      "script": "Natural 2-sentence voiceover script in ${lang}"
+    }
+  ]
+}
+Create exactly ${count} scenes.`;
+
+  try {
+    let modelName = 'models/gemini-2.5-flash';
+    const listRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+      headers: { 'x-goog-api-key': key }
+    });
+    if (listRes.ok) {
+      const listData = await listRes.json();
+      const supported = (listData.models || []).filter(
+        m =>
+          Array.isArray(m.supportedGenerationMethods) &&
+          m.supportedGenerationMethods.includes('generateContent') &&
+          !/tts|image|audio|embedding|imagen|veo|lyria|robotics|computer-use|live/i.test(m.name)
+      );
+      const preferred =
+        supported.find(m => /^models\/gemini-2\.5-flash$/i.test(m.name)) ||
+        supported.find(m => /^models\/gemini-3(\.\d+)?-flash/i.test(m.name)) ||
+        supported.find(m => /^models\/gemini-2\.5-pro$/i.test(m.name)) ||
+        supported.find(m => /flash/i.test(m.name)) ||
+        supported[0];
+      if (preferred) modelName = preferred.name;
+    }
+
+    st.textContent = `✨ ກຳລັງສ້າງບົດສອນດ້ວຍ ${modelName.replace('models/', '')}...`;
+
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/${modelName}:generateContent`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': key
+      },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: 'application/json' }
+      })
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`HTTP ${res.status} (${modelName}): ${errText}`);
+    }
+    const data = await res.json();
+    let raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    raw = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed.scenes) || !parsed.scenes.length) throw new Error('Invalid scenes JSON');
+    state.scenes = parsed.scenes.map((s, idx) => ({ ...s, id: idx + 1 }));
+    state.fbPost = parsed.fbPost || state.fbPost;
+    state.audioMap = {};
+    $('fbPostText').textContent = state.fbPost;
+    selectScene(0);
+    st.textContent = `✅ ສ້າງບົດສອນໃໝ່ ${state.scenes.length} ສາກ ແລະ ໂພສ Facebook ສຳເລັດ!`;
+    showToast('✅ ສ້າງບົດສອນໃໝ່ສຳເລັດ!');
+  } catch (e) {
+    st.textContent = '❌ ຜິດພາດ: ' + e.message;
+  }
+}
+
+// ==================== MICROPHONE RECORDING ====================
+async function startMicRecording() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    state.recStream = stream;
+    const ctx = ensureAudioCtx();
+    const src = ctx.createMediaStreamSource(stream);
+    const an = ctx.createAnalyser();
+    an.fftSize = 256;
+    src.connect(an);
+    const buf = new Uint8Array(an.frequencyBinCount);
+
+    state.recChunks = [];
+    const mr = new MediaRecorder(stream);
+    state.mediaRecorder = mr;
+    mr.ondataavailable = e => { if (e.data.size) state.recChunks.push(e.data); };
+    mr.onstop = async () => {
+      cancelAnimationFrame(state.recMeterRaf);
+      $('micMeter').style.width = '0%';
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(state.recChunks, { type: 'audio/webm' });
+      const idx = Number($('recSceneSelect').value || state.currentIdx);
+      const sc = state.scenes[idx];
+      if (sc) await attachAudioBlob(sc.id, blob, 'Mic Rec');
+      $('recStatus').style.display = 'block';
+      $('recStatus').textContent = `✅ ບັນທຶກສຽງໃສ່ສາກ #${idx + 1} ສຳເລັດ!`;
+    };
+    mr.start();
+    $('btnStartRec').disabled = true;
+    $('btnStopRec').disabled = false;
+    $('recStatus').style.display = 'block';
+    $('recStatus').textContent = '🔴 ກຳລັງອັດສຽງ... ອ່ານຕາມຂໍ້ຄວາມດ້ານເທິງ';
+
+    function meterLoop() {
+      an.getByteTimeDomainData(buf);
+      let s = 0;
+      for (let i = 0; i < buf.length; i++) { const v = (buf[i]-128)/128; s += v*v; }
+      const lvl = Math.min(100, Math.sqrt(s / buf.length) * 350);
+      $('micMeter').style.width = lvl + '%';
+      state.recMeterRaf = requestAnimationFrame(meterLoop);
+    }
+    meterLoop();
+  } catch (e) {
+    showToast('❌ ບໍ່ສາມາດເຂົ້າເຖິງໄມໂຄຣໂຟນ: ' + e.message);
+  }
+}
+
+// ==================== EVENT WIRING ====================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    $('tab-' + btn.dataset.tab).classList.add('active');
+  };
+});
+
+$('selTheme').onchange = e => { state.theme = e.target.value; renderFrame(state.scenes[state.currentIdx], state.sceneElapsed); };
+$('selAspect').onchange = e => { state.aspect = e.target.value; resizeCanvas(); };
+$('chkOwl').onchange = e => { state.showOwl = e.target.checked; renderFrame(state.scenes[state.currentIdx], state.sceneElapsed); };
+$('chkSub').onchange = e => { state.showSub = e.target.checked; renderFrame(state.scenes[state.currentIdx], state.sceneElapsed); };
+
+$('btnUploadMascot').onclick = () => $('fileMascot').click();
+$('fileMascot').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => { state.mascotImg = img; renderFrame(state.scenes[state.currentIdx], state.sceneElapsed); showToast('🦉 ໃສ່ມາສຄອດ PNG ແລ້ວ!'); };
+  img.src = URL.createObjectURL(f);
+};
+
+// Inspector live edits
+['inpBadge','inpTitle','inpSub','inpDiagram','inpDur','inpScript','inpPoints'].forEach(id => {
+  $(id).oninput = () => {
+    const sc = state.scenes[state.currentIdx];
+    sc.badge = $('inpBadge').value;
+    sc.title = $('inpTitle').value;
+    sc.sub = $('inpSub').value;
+    sc.diagram = $('inpDiagram').value;
+    sc.duration = Math.max(2, Number($('inpDur').value || 8));
+    sc.script = $('inpScript').value;
+    sc.points = $('inpPoints').value;
+    renderStoryboard();
+    renderFrame(sc, state.sceneElapsed);
+  };
+});
+
+$('btnPlayScene').onclick = () => startPlayback(false);
+$('btnPlayAll').onclick = () => startPlayback(true);
+$('btnStop').onclick = () => { stopPlayback(); renderFrame(state.scenes[state.currentIdx], 0); };
+
+$('btnAddScene').onclick = () => {
+  const nextId = Math.max(0, ...state.scenes.map(s => s.id)) + 1;
+  state.scenes.push({
+    id: nextId, badge: `EP.${String(nextId).padStart(2,'0')}`, title: 'ສາກໃໝ່ (New Scene)',
+    sub: 'ຄຳອະທິບາຍສັ້ນ', diagram: 'single_server', duration: 8,
+    points: 'ຈຸດທີ 1|ຈຸດທີ 2|ຈຸດທີ 3', script: 'ໃສ່ບົດພາກສຳລັບສາກນີ້...'
+  });
+  selectScene(state.scenes.length - 1);
+};
+$('btnDelScene').onclick = () => {
+  if (state.scenes.length <= 1) return showToast('⚠️ ຕ້ອງເຫຼືອຢ່າງໜ້ອຍ 1 ສາກ');
+  const sc = state.scenes[state.currentIdx];
+  delete state.audioMap[sc.id];
+  state.scenes.splice(state.currentIdx, 1);
+  selectScene(Math.max(0, state.currentIdx - 1));
+};
+
+// PNG Exports
+$('btnExportPNG').onclick = () => {
+  renderFrame(state.scenes[state.currentIdx], 2.5);
+  const a = document.createElement('a');
+  a.download = `cypertech_slide_${state.currentIdx + 1}.png`;
+  a.href = $('stage').toDataURL('image/png');
+  a.click();
+  showToast(`🖼️ ບັນທຶກສໄລ້ #${state.currentIdx + 1} ແລ້ວ`);
+};
+$('btnExportAllPNG').onclick = async () => {
+  for (let i = 0; i < state.scenes.length; i++) {
+    renderFrame(state.scenes[i], 2.5);
+    const a = document.createElement('a');
+    a.download = `cypertech_slide_${String(i + 1).padStart(2,'0')}.png`;
+    a.href = $('stage').toDataURL('image/png');
+    a.click();
+    await new Promise(r => setTimeout(r, 220));
+  }
+  renderFrame(state.scenes[state.currentIdx], 0);
+  showToast(`📚 ດາວໂຫຼດຄົບທັງ ${state.scenes.length} ສໄລ້ແລ້ວ!`);
+};
+$('btnExportVideo').onclick = exportVideoWebm;
+
+// Quick audio actions
+$('btnQuickUpload').onclick = () => $('fileQuickAudio').click();
+$('fileQuickAudio').onchange = e => {
+  if (e.target.files[0]) attachAudioBlob(state.scenes[state.currentIdx].id, e.target.files[0], 'Uploaded');
+  e.target.value = '';
+};
+$('btnQuickClearAudio').onclick = () => {
+  delete state.audioMap[state.scenes[state.currentIdx].id];
+  selectScene(state.currentIdx);
+  showToast('🗑️ ລ້າງສຽງສາກນີ້ແລ້ວ');
+};
+$('btnQuickMic').onclick = () => {
+  document.querySelector('[data-tab="audio"]').click();
+  $('recSceneSelect').value = state.currentIdx;
+  updateTeleprompter();
+};
+$('btnQuickEleven').onclick = async () => {
+  try {
+    showToast('⚡ ກຳລັງເຈນສຽງ ElevenLabs...');
+    await generateElevenScene(state.scenes[state.currentIdx]);
+  } catch (e) { showToast('❌ ' + e.message); }
+};
+
+// Audio Tab actions
+$('btnFetchVoices').onclick = fetchElevenVoices;
+$('btnElGenCurrent').onclick = async () => {
+  const st = $('elStatus'); st.style.display = 'block'; st.textContent = '⚡ ກຳລັງເຈນສຽງ...';
+  try {
+    await generateElevenScene(state.scenes[state.currentIdx]);
+    st.textContent = '✅ ເຈນສຽງສາກປັດຈຸບັນສຳເລັດ!';
+  } catch (e) { st.textContent = '❌ ' + e.message; }
+};
+$('btnElGenAll').onclick = async () => {
+  const st = $('elStatus'); st.style.display = 'block';
+  try {
+    for (let i = 0; i < state.scenes.length; i++) {
+      st.textContent = `⚡ ກຳລັງເຈນສາກ ${i + 1} / ${state.scenes.length}...`;
+      await generateElevenScene(state.scenes[i]);
+    }
+    st.textContent = `✅ ເຈນສຽງຄົບທັງ ${state.scenes.length} ສາກສຳເລັດ!`;
+  } catch (e) { st.textContent = '❌ ' + e.message; }
+};
+
+$('btnBulkAudio').onclick = () => $('fileBulkAudio').click();
+$('fileBulkAudio').onchange = async e => {
+  const files = Array.from(e.target.files).sort((a,b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  for (let i = 0; i < Math.min(files.length, state.scenes.length); i++) {
+    await attachAudioBlob(state.scenes[i].id, files[i], files[i].name);
+  }
+  e.target.value = '';
+  showToast(`📂 ນຳເຂົ້າ ${Math.min(files.length, state.scenes.length)} ໄຟລ໌ສຽງສຳເລັດ!`);
+};
+
+$('recSceneSelect').onchange = updateTeleprompter;
+$('btnStartRec').onclick = startMicRecording;
+$('btnStopRec').onclick = () => {
+  if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') state.mediaRecorder.stop();
+  $('btnStartRec').disabled = false;
+  $('btnStopRec').disabled = true;
+};
+$('btnNextRecScene').onclick = () => {
+  const next = (Number($('recSceneSelect').value || 0) + 1) % state.scenes.length;
+  $('recSceneSelect').value = next;
+  updateTeleprompter();
+};
+
+// Mixer
+$('volVoice').oninput = e => { state.volVoice = Number(e.target.value); $('lblVolVoice').textContent = Math.round(state.volVoice*100)+'%'; };
+$('volSfx').oninput = e => { state.volSfx = Number(e.target.value); $('lblVolSfx').textContent = Math.round(state.volSfx*100)+'%'; };
+$('volBgm').oninput = e => { state.volBgm = Number(e.target.value); $('lblVolBgm').textContent = Math.round(state.volBgm*100)+'%'; };
+$('btnUploadBgm').onclick = () => $('fileBgm').click();
+$('fileBgm').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const ctx = ensureAudioCtx();
+  state.bgmBuffer = await ctx.decodeAudioData(await f.arrayBuffer());
+  state.bgmName = f.name;
+  $('lblBgmName').textContent = '🎵 ' + f.name;
+  showToast('🎵 ໂຫຼດເພງ BGM ສຳເລັດ!');
+};
+
+// Planner & Post
+$('btnAiGenerate').onclick = generateWithGemini;
+$('btnResetPreset').onclick = () => {
+  state.scenes = JSON.parse(JSON.stringify(DEFAULT_SCENES));
+  state.fbPost = DEFAULT_FB_POST;
+  state.audioMap = {};
+  $('fbPostText').textContent = state.fbPost;
+  selectScene(0);
+  showToast('↺ ກັບໄປບົດສອນ System Design 10 ສາກແລ້ວ');
+};
+$('btnCopyPost').onclick = () => {
+  navigator.clipboard.writeText($('fbPostText').textContent);
+  showToast('📋 ຄັດລອກໂພສ Facebook ແລ້ວ!');
+};
+$('btnDownloadJson').onclick = () => {
+  const blob = new Blob([JSON.stringify({ fbPost: $('fbPostText').textContent, scenes: state.scenes }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'cypertech_project.json';
+  a.click();
+};
+$('btnImportJson').onclick = () => $('fileImportJson').click();
+$('fileImportJson').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const obj = JSON.parse(await f.text());
+    if (Array.isArray(obj.scenes)) {
+      state.scenes = obj.scenes;
+      if (obj.fbPost) { state.fbPost = obj.fbPost; $('fbPostText').textContent = obj.fbPost; }
+      selectScene(0);
+      showToast('📥 ນຳເຂົ້າ Project JSON ສຳເລັດ!');
+    }
+  } catch (err) { showToast('❌ JSON ບໍ່ຖືກຕ້ອງ'); }
+};
+
+// ==================== LOCALSTORAGE KEY SYNC ====================
+function loadSavedKeys() {
+  try {
+    const gk = localStorage.getItem('studio_gemini_api_key');
+    const ek = localStorage.getItem('studio_elevenlabs_api_key');
+    if (gk !== null) $('geminiApiKey').value = gk;
+    if (ek !== null) $('elApiKey').value = ek;
+  } catch (e) {}
+}
+$('geminiApiKey').addEventListener('input', e => {
+  try { localStorage.setItem('studio_gemini_api_key', e.target.value.trim()); } catch (err) {}
+});
+$('elApiKey').addEventListener('input', e => {
+  try { localStorage.setItem('studio_elevenlabs_api_key', e.target.value.trim()); } catch (err) {}
+});
+window.addEventListener('storage', loadSavedKeys);
+window.addEventListener('message', e => {
+  if (e.data && e.data.type === 'STUDIO_HUB_SYNC_KEYS') {
+    $('geminiApiKey').value = e.data.gemini || '';
+    $('elApiKey').value = e.data.eleven || '';
+  }
+});
+
+// ==================== INIT ====================
+loadSavedKeys();
+$('fbPostText').textContent = state.fbPost;
+selectScene(0);
+</script>
+</body>
+</html>
